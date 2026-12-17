@@ -3,6 +3,7 @@ import { Checkpoint } from '../entities/Checkpoint.js';
 import { Coin } from '../entities/Coin.js';
 import { Enemy } from '../entities/Enemy.js';
 import { ExitGate } from '../entities/ExitGate.js';
+import { TempleArchitecture } from '../graphics/TempleArchitecture.js';
 import { Platform } from './Platform.js';
 
 /**
@@ -18,6 +19,10 @@ export class TempleLevel {
 
     this.platforms = this._buildPlatforms();
     this.pillars = this._buildPillars();
+    this.architecture = new TempleArchitecture({
+      bounds: this.bounds,
+      pillars: this.pillars,
+    });
     this.shards = [];
     this.coins = [];
     this.enemies = this._buildEnemies();
@@ -241,8 +246,7 @@ export class TempleLevel {
    * @param {CanvasRenderingContext2D} ctx
    */
   renderBackground(ctx) {
-    this._renderPillars(ctx);
-    this._renderCentralApertureMonument(ctx, 1200, 520);
+    this.architecture.render(ctx, this.time);
   }
 
   /**
@@ -264,70 +268,6 @@ export class TempleLevel {
     for (const enemy of this.enemies) {
       enemy.render(ctx);
     }
-  }
-
-  _renderPillars(ctx) {
-    ctx.save();
-    for (const pillar of this.pillars) {
-      const grad = ctx.createLinearGradient(pillar.x, 0, pillar.x + pillar.width, 0);
-      grad.addColorStop(0, 'rgba(11, 38, 43, 0.45)');
-      grad.addColorStop(0.5, 'rgba(20, 67, 74, 0.28)');
-      grad.addColorStop(1, 'rgba(14, 18, 20, 0.5)');
-
-      ctx.fillStyle = grad;
-      ctx.fillRect(pillar.x, 80, pillar.width, this.bounds.height - 180);
-
-      // Vertical golden conduit strip
-      ctx.fillStyle = 'rgba(201, 162, 77, 0.18)';
-      ctx.fillRect(pillar.x + pillar.width * 0.5 - 1, 100, 2, this.bounds.height - 220);
-    }
-    ctx.restore();
-  }
-
-  _renderCentralApertureMonument(ctx, cx, cy) {
-    ctx.save();
-    ctx.translate(cx, cy);
-
-    // Outer stone ring
-    ctx.strokeStyle = 'rgba(201, 162, 77, 0.24)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(0, 0, 150, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Rotating teal ceramic segments
-    ctx.save();
-    ctx.rotate(this.time * 0.18);
-    ctx.strokeStyle = 'rgba(37, 122, 133, 0.35)';
-    ctx.lineWidth = 10;
-    ctx.setLineDash([44, 24]);
-    ctx.beginPath();
-    ctx.arc(0, 0, 122, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-
-    // Counter-rotating golden iris ring
-    ctx.save();
-    ctx.rotate(-this.time * 0.28);
-    ctx.strokeStyle = 'rgba(242, 207, 126, 0.28)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([18, 14]);
-    ctx.beginPath();
-    ctx.arc(0, 0, 88, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-
-    // Inner ambient glow
-    const glow = ctx.createRadialGradient(0, 0, 8, 0, 0, 84);
-    glow.addColorStop(0, 'rgba(242, 207, 126, 0.2)');
-    glow.addColorStop(0.5, 'rgba(37, 122, 133, 0.14)');
-    glow.addColorStop(1, 'rgba(11, 38, 43, 0)');
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(0, 0, 84, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
   }
 
   _renderShards(ctx) {
