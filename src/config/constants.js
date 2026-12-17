@@ -10,6 +10,7 @@ export const GAME_STATES = Object.freeze({
 export const EVENTS = Object.freeze({
   STATE_CHANGED: 'state:changed',
   RESONANCE_UPDATED: 'hud:resonanceUpdated',
+  COINS_UPDATED: 'hud:coinsUpdated',
   CHAMBER_UPDATED: 'hud:chamberUpdated',
   GAME_RESET: 'game:reset',
   PULSE_EMITTED: 'game:pulseEmitted',

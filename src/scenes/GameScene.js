@@ -31,6 +31,7 @@ export class GameScene {
     this.camera.setWorldBounds(this.level.bounds.width, this.level.bounds.height);
 
     this.resonance = 0;
+    this.coins = 0;
   }
 
   enter(params = {}, previousState) {
@@ -41,12 +42,15 @@ export class GameScene {
 
   reset() {
     this.resonance = 0;
+    this.coins = 0;
     this.level.resetShards();
+    this.level.resetCoins();
     this.player.reset(this.level.spawnPoint.x, this.level.spawnPoint.y);
     this.camera.snapTo(this.player);
 
     this.eventBus.emit(EVENTS.CHAMBER_UPDATED, this.level.chamberName);
     this.eventBus.emit(EVENTS.RESONANCE_UPDATED, this.resonance);
+    this.eventBus.emit(EVENTS.COINS_UPDATED, this.coins);
     this.eventBus.emit(EVENTS.GAME_RESET);
   }
 
@@ -69,6 +73,12 @@ export class GameScene {
     if (gained > 0) {
       this.resonance += gained;
       this.eventBus.emit(EVENTS.RESONANCE_UPDATED, this.resonance);
+    }
+
+    const gainedCoins = this.level.collectCoins(this.player);
+    if (gainedCoins > 0) {
+      this.coins += gainedCoins;
+      this.eventBus.emit(EVENTS.COINS_UPDATED, this.coins);
     }
 
     this.camera.follow(this.player, dt);

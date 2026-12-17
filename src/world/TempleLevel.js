@@ -1,4 +1,5 @@
 import { THEME } from '../config/theme.js';
+import { Coin } from '../entities/Coin.js';
 import { Platform } from './Platform.js';
 
 /**
@@ -15,7 +16,9 @@ export class TempleLevel {
     this.platforms = this._buildPlatforms();
     this.pillars = this._buildPillars();
     this.shards = [];
+    this.coins = [];
     this.resetShards();
+    this.resetCoins();
   }
 
   _buildPlatforms() {
@@ -80,8 +83,37 @@ export class TempleLevel {
     }));
   }
 
+  resetCoins() {
+    const positions = [
+      // Starting floor
+      { x: 300, y: 828 },
+      { x: 360, y: 828 },
+      // Left ledges
+      { x: 520, y: 616 },
+      { x: 210, y: 516 },
+      // Sunken center basin
+      { x: 1020, y: 868 },
+      { x: 1200, y: 868 },
+      { x: 1380, y: 868 },
+      // Central altar & upper bridges
+      { x: 1120, y: 656 },
+      { x: 1280, y: 656 },
+      { x: 760, y: 526 },
+      { x: 1610, y: 526 },
+      // Right wing platforms & floor
+      { x: 1530, y: 746 },
+      { x: 1850, y: 828 },
+      { x: 2100, y: 596 },
+    ];
+
+    this.coins = positions.map((pos, idx) => new Coin(pos.x, pos.y, idx * 0.55));
+  }
+
   update(dt) {
     this.time += dt;
+    for (const coin of this.coins) {
+      coin.update(dt);
+    }
   }
 
   /**
@@ -107,6 +139,21 @@ export class TempleLevel {
   }
 
   /**
+   * Check if player touches any uncollected golden ceramic coins.
+   * @param {{ x: number, y: number, width: number, height: number }} player
+   * @returns {number} Number of newly collected coins this frame
+   */
+  collectCoins(player) {
+    let collectedCount = 0;
+    for (const coin of this.coins) {
+      if (coin.tryCollect(player)) {
+        collectedCount += 1;
+      }
+    }
+    return collectedCount;
+  }
+
+  /**
    * Render background temple architecture (non-solid).
    * @param {CanvasRenderingContext2D} ctx
    */
@@ -124,6 +171,9 @@ export class TempleLevel {
       platform.render(ctx);
     }
     this._renderShards(ctx);
+    for (const coin of this.coins) {
+      coin.render(ctx, this.time);
+    }
   }
 
   _renderPillars(ctx) {

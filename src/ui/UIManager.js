@@ -20,6 +20,7 @@ export class UIManager {
       controlsModal: document.getElementById('controls-modal'),
       hudChamber: document.getElementById('hud-chamber'),
       hudResonance: document.getElementById('hud-resonance'),
+      hudCoins: document.getElementById('hud-coins'),
       btnStart: document.getElementById('btn-start'),
       btnControls: document.getElementById('btn-controls'),
       btnCloseControls: document.getElementById('btn-close-controls'),
@@ -65,6 +66,11 @@ export class UIManager {
     this.eventBus.on(EVENTS.RESONANCE_UPDATED, (value) => {
       if (this.elements.hudResonance) {
         this.elements.hudResonance.textContent = String(value);
+      }
+    });
+    this.eventBus.on(EVENTS.COINS_UPDATED, (value) => {
+      if (this.elements.hudCoins) {
+        this.elements.hudCoins.textContent = String(value);
       }
     });
     this.eventBus.on(EVENTS.CHAMBER_UPDATED, (name) => {

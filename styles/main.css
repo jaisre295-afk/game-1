@@ -280,6 +280,12 @@ body {
   visibility: hidden;
 }
 
+.hud-center-group {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
 .hud-panel {
   pointer-events: auto;
   display: flex;
