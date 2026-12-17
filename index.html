@@ -25,10 +25,16 @@
 
           <nav class="menu-actions" aria-label="Primary Menu">
             <button id="btn-start" class="btn btn-primary" type="button">
-              Enter Sanctum
+              Play
+            </button>
+            <button id="btn-settings" class="btn btn-secondary" type="button">
+              Settings
             </button>
             <button id="btn-controls" class="btn btn-secondary" type="button">
-              Controls &amp; Lore
+              Controls
+            </button>
+            <button id="btn-exit" class="btn btn-ghost" type="button">
+              Exit
             </button>
           </nav>
 
@@ -108,6 +114,56 @@
               Continue
             </button>
             <button id="btn-complete-menu" class="btn btn-ghost" type="button">
+              Return to Menu
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings Modal -->
+      <section id="settings-modal" class="overlay hidden" aria-label="Settings">
+        <div class="temple-frame compact">
+          <div class="corner-ornament top-left" aria-hidden="true"></div>
+          <div class="corner-ornament top-right" aria-hidden="true"></div>
+          <div class="corner-ornament bottom-left" aria-hidden="true"></div>
+          <div class="corner-ornament bottom-right" aria-hidden="true"></div>
+
+          <p class="subtitle-eyebrow">SANCTUM CONFIG</p>
+          <h2 class="panel-title">SETTINGS</h2>
+
+          <div class="settings-list">
+            <label class="setting-row">
+              <span>Temple Vignette</span>
+              <input id="toggle-vignette" type="checkbox" checked />
+            </label>
+            <label class="setting-row">
+              <span>High-Contrast Gold</span>
+              <input id="toggle-gold-glow" type="checkbox" checked />
+            </label>
+          </div>
+
+          <div class="menu-actions">
+            <button id="btn-close-settings" class="btn btn-primary" type="button">
+              Save &amp; Close
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Exit Confirmation Overlay -->
+      <section id="exit-modal" class="overlay hidden" aria-label="Exit">
+        <div class="temple-frame compact">
+          <div class="corner-ornament top-left" aria-hidden="true"></div>
+          <div class="corner-ornament top-right" aria-hidden="true"></div>
+          <div class="corner-ornament bottom-left" aria-hidden="true"></div>
+          <div class="corner-ornament bottom-right" aria-hidden="true"></div>
+
+          <p class="subtitle-eyebrow">SANCTUM SEALED</p>
+          <h2 class="panel-title">FAREWELL, SEEKER</h2>
+          <p class="game-tagline">The aperture rests. You may safely close this tab.</p>
+
+          <div class="menu-actions">
+            <button id="btn-return-menu" class="btn btn-secondary" type="button">
               Return to Menu
             </button>
           </div>

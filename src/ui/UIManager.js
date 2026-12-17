@@ -14,16 +14,25 @@ export class UIManager {
     this.stateMachine = stateMachine;
 
     this.elements = {
+      gameContainer: document.getElementById('game-container'),
       mainMenu: document.getElementById('main-menu'),
       hud: document.getElementById('hud'),
       pauseMenu: document.getElementById('pause-menu'),
       levelCompleteMenu: document.getElementById('level-complete-menu'),
+      settingsModal: document.getElementById('settings-modal'),
+      exitModal: document.getElementById('exit-modal'),
       controlsModal: document.getElementById('controls-modal'),
       hudChamber: document.getElementById('hud-chamber'),
       hudResonance: document.getElementById('hud-resonance'),
       hudCoins: document.getElementById('hud-coins'),
       completeCoins: document.getElementById('complete-coins'),
       btnStart: document.getElementById('btn-start'),
+      btnSettings: document.getElementById('btn-settings'),
+      btnCloseSettings: document.getElementById('btn-close-settings'),
+      btnExit: document.getElementById('btn-exit'),
+      btnReturnMenu: document.getElementById('btn-return-menu'),
+      toggleVignette: document.getElementById('toggle-vignette'),
+      toggleGoldGlow: document.getElementById('toggle-gold-glow'),
       btnControls: document.getElementById('btn-controls'),
       btnCloseControls: document.getElementById('btn-close-controls'),
       btnPause: document.getElementById('btn-pause'),
@@ -48,6 +57,34 @@ export class UIManager {
 
     this.elements.btnCloseControls?.addEventListener('click', () => {
       this._setOverlayVisible(this.elements.controlsModal, false);
+    });
+
+    this.elements.btnSettings?.addEventListener('click', () => {
+      this._setOverlayVisible(this.elements.settingsModal, true);
+    });
+
+    this.elements.btnCloseSettings?.addEventListener('click', () => {
+      this._setOverlayVisible(this.elements.settingsModal, false);
+    });
+
+    this.elements.btnExit?.addEventListener('click', () => {
+      window.close();
+      this._setOverlayVisible(this.elements.exitModal, true);
+    });
+
+    this.elements.btnReturnMenu?.addEventListener('click', () => {
+      this._setOverlayVisible(this.elements.exitModal, false);
+    });
+
+    this.elements.toggleVignette?.addEventListener('change', (e) => {
+      this.elements.gameContainer?.classList.toggle('no-vignette', !e.target.checked);
+    });
+
+    this.elements.toggleGoldGlow?.addEventListener('change', (e) => {
+      document.documentElement.style.setProperty(
+        '--gold-bright',
+        e.target.checked ? '#f2cf7e' : '#c9a24d'
+      );
     });
 
     this.elements.btnPause?.addEventListener('click', () => {
@@ -99,6 +136,8 @@ export class UIManager {
 
   _syncUIForState(state) {
     this._setOverlayVisible(this.elements.controlsModal, false);
+    this._setOverlayVisible(this.elements.settingsModal, false);
+    this._setOverlayVisible(this.elements.exitModal, false);
     this._setOverlayVisible(this.elements.mainMenu, state === GAME_STATES.MENU);
     this._setOverlayVisible(this.elements.pauseMenu, state === GAME_STATES.PAUSED);
     this._setOverlayVisible(this.elements.levelCompleteMenu, state === GAME_STATES.LEVEL_COMPLETE);
