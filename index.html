@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ceramic Aperture</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas" aria-label="Ceramic Aperture Game Canvas"></canvas>
+
+    <div id="ui-layer">
+      <!-- Main Menu Overlay -->
+      <section id="main-menu" class="overlay active" aria-label="Main Menu">
+        <div class="temple-frame">
+          <div class="corner-ornament top-left" aria-hidden="true"></div>
+          <div class="corner-ornament top-right" aria-hidden="true"></div>
+          <div class="corner-ornament bottom-left" aria-hidden="true"></div>
+          <div class="corner-ornament bottom-right" aria-hidden="true"></div>
+
+          <p class="subtitle-eyebrow">SANCTUM PROTOCOL // IX</p>
+          <h1 class="game-title">CERAMIC APERTURE</h1>
+          <p class="game-tagline">Awaken the gilded seals of the ancient kiln.</p>
+
+          <nav class="menu-actions" aria-label="Primary Menu">
+            <button id="btn-start" class="btn btn-primary" type="button">
+              Enter Sanctum
+            </button>
+            <button id="btn-controls" class="btn btn-secondary" type="button">
+              Controls &amp; Lore
+            </button>
+          </nav>
+
+          <div class="menu-footer">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="engine-status">System Ready</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- In-Game HUD -->
+      <header id="hud" class="hud hidden" aria-label="Game HUD">
+        <div class="hud-panel hud-left">
+          <span class="hud-label">CHAMBER</span>
+          <span id="hud-chamber" class="hud-value">01 // Kiln Atrium</span>
+        </div>
+
+        <div class="hud-panel hud-center">
+          <span class="hud-label">RESONANCE</span>
+          <span id="hud-resonance" class="hud-value gold-text">0</span>
+        </div>
+
+        <div class="hud-panel hud-right">
+          <button id="btn-pause" class="btn btn-icon" type="button" title="Pause (Esc)">
+            Pause
+          </button>
+        </div>
+      </header>
+
+      <!-- Pause Overlay -->
+      <section id="pause-menu" class="overlay hidden" aria-label="Pause Menu">
+        <div class="temple-frame compact">
+          <p class="subtitle-eyebrow">STASIS FIELD</p>
+          <h2 class="panel-title">SANCTUM PAUSED</h2>
+
+          <div class="menu-actions">
+            <button id="btn-resume" class="btn btn-primary" type="button">
+              Resume
+            </button>
+            <button id="btn-restart" class="btn btn-secondary" type="button">
+              Reset Chamber
+            </button>
+            <button id="btn-quit" class="btn btn-ghost" type="button">
+              Return to Menu
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Controls / Lore Modal -->
+      <section id="controls-modal" class="overlay hidden" aria-label="Controls and Lore">
+        <div class="temple-frame compact">
+          <p class="subtitle-eyebrow">ARCHIVE</p>
+          <h2 class="panel-title">CONTROLS</h2>
+
+          <ul class="controls-list">
+            <li><span class="key-badge">W A S D</span> / <span class="key-badge">Arrows</span> <span>Guide the Aperture Seeker</span></li>
+            <li><span class="key-badge">Space</span> / <span class="key-badge">Click</span> <span>Emit Golden Pulse</span></li>
+            <li><span class="key-badge">Esc</span> <span>Pause / Stasis Field</span></li>
+          </ul>
+
+          <div class="menu-actions">
+            <button id="btn-close-controls" class="btn btn-primary" type="button">
+              Close
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+import { EVENTS, GAME_STATES } from '../config/constants.js';
+
+/**
+ * Coordinates DOM overlays (Main Menu, HUD, Pause, Controls) with game state.
+ */
+export class UIManager {
+  /**
+   * @param {object} deps
+   * @param {import('../core/EventBus.js').EventBus} deps.eventBus
+   * @param {import('../core/StateMachine.js').StateMachine} deps.stateMachine
+   */
+  constructor({ eventBus, stateMachine }) {
+    this.eventBus = eventBus;
+    this.stateMachine = stateMachine;
+
+    this.elements = {
+      mainMenu: document.getElementById('main-menu'),
+      hud: document.getElementById('hud'),
+      pauseMenu: document.getElementById('pause-menu'),
+      controlsModal: document.getElementById('controls-modal'),
+      hudChamber: document.getElementById('hud-chamber'),
+      hudResonance: document.getElementById('hud-resonance'),
+      btnStart: document.getElementById('btn-start'),
+      btnControls: document.getElementById('btn-controls'),
+      btnCloseControls: document.getElementById('btn-close-controls'),
+      btnPause: document.getElementById('btn-pause'),
+      btnResume: document.getElementById('btn-resume'),
+      btnRestart: document.getElementById('btn-restart'),
+      btnQuit: document.getElementById('btn-quit'),
+    };
+
+    this._bindEvents();
+  }
+
+  _bindEvents() {
+    this.elements.btnStart?.addEventListener('click', () => {
+      this.stateMachine.transition(GAME_STATES.PLAYING, { reset: true });
+    });
+
+    this.elements.btnControls?.addEventListener('click', () => {
+      this._setOverlayVisible(this.elements.controlsModal, true);
+    });
+
+    this.elements.btnCloseControls?.addEventListener('click', () => {
+      this._setOverlayVisible(this.elements.controlsModal, false);
+    });
+
+    this.elements.btnPause?.addEventListener('click', () => {
+      this.stateMachine.transition(GAME_STATES.PAUSED);
+    });
+
+    this.elements.btnResume?.addEventListener('click', () => {
+      this.stateMachine.transition(GAME_STATES.PLAYING);
+    });
+
+    this.elements.btnRestart?.addEventListener('click', () => {
+      this.stateMachine.transition(GAME_STATES.PLAYING, { reset: true });
+    });
+
+    this.elements.btnQuit?.addEventListener('click', () => {
+      this.stateMachine.transition(GAME_STATES.MENU);
+    });
+
+    this.eventBus.on(EVENTS.STATE_CHANGED, ({ to }) => this._syncUIForState(to));
+    this.eventBus.on(EVENTS.RESONANCE_UPDATED, (value) => {
+      if (this.elements.hudResonance) {
+        this.elements.hudResonance.textContent = String(value);
+      }
+    });
+    this.eventBus.on(EVENTS.CHAMBER_UPDATED, (name) => {
+      if (this.elements.hudChamber) {
+        this.elements.hudChamber.textContent = name;
+      }
+    });
+  }
+
+  _syncUIForState(state) {
+    this._setOverlayVisible(this.elements.controlsModal, false);
+    this._setOverlayVisible(this.elements.mainMenu, state === GAME_STATES.MENU);
+    this._setOverlayVisible(this.elements.pauseMenu, state === GAME_STATES.PAUSED);
+
+    if (this.elements.hud) {
+      const showHud = state === GAME_STATES.PLAYING || state === GAME_STATES.PAUSED;
+      this.elements.hud.classList.toggle('hidden', !showHud);
+    }
+  }
+
+  _setOverlayVisible(el, visible) {
+    if (!el) return;
+    el.classList.toggle('active', visible);
+    el.classList.toggle('hidden', !visible);
+  }
+}
