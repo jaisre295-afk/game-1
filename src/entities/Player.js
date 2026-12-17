@@ -1,4 +1,4 @@
-import { THEME } from '../config/theme.js';
+import { PlayerAnimator } from '../graphics/PlayerAnimator.js';
 
 /**
  * Player-controlled Aperture Seeker with responsive platformer physics:
@@ -41,7 +41,7 @@ export class Player {
     this.wasGrounded = false;
     this.squashX = 1;
     this.squashY = 1;
-    this.animTime = 0;
+    this.animator = new PlayerAnimator();
   }
 
   reset(x, y) {
@@ -56,6 +56,7 @@ export class Player {
     this.jumpBufferTimer = 0;
     this.squashX = 1;
     this.squashY = 1;
+    this.animator.reset();
   }
 
   /**
@@ -66,7 +67,6 @@ export class Player {
    * @param {{ width: number, height: number }} worldBounds
    */
   update(dt, input, platforms, worldBounds) {
-    this.animTime += dt;
     this.wasGrounded = this.isGrounded;
 
     this._handleHorizontalInput(dt, input);
@@ -93,6 +93,8 @@ export class Player {
     const recover = 1 - Math.exp(-14 * dt);
     this.squashX += (1 - this.squashX) * recover;
     this.squashY += (1 - this.squashY) * recover;
+
+    this.animator.update(dt, this);
   }
 
   _handleHorizontalInput(dt, input) {
@@ -210,67 +212,6 @@ export class Player {
    * @param {CanvasRenderingContext2D} ctx
    */
   render(ctx) {
-    const cx = this.x + this.width * 0.5;
-    const bottomY = this.y + this.height;
-
-    ctx.save();
-    ctx.translate(cx, bottomY);
-    ctx.scale(this.squashX, this.squashY);
-
-    // Subtle ground shadow when grounded
-    if (this.isGrounded) {
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 14, 4, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Cloak / lower ceramic tunic
-    const bodyW = this.width;
-    const bodyH = this.height - 14;
-    const cloakGrad = ctx.createLinearGradient(0, -bodyH, 0, 0);
-    cloakGrad.addColorStop(0, THEME.colors.tealMid);
-    cloakGrad.addColorStop(1, THEME.colors.tealDeep);
-
-    ctx.fillStyle = cloakGrad;
-    ctx.strokeStyle = THEME.colors.goldPrimary;
-    ctx.lineWidth = 1.5;
-
-    ctx.beginPath();
-    ctx.moveTo(-bodyW * 0.42, -bodyH);
-    ctx.lineTo(bodyW * 0.42, -bodyH);
-    ctx.lineTo(bodyW * 0.52, -2);
-    ctx.lineTo(-bodyW * 0.52, -2);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Central golden chest trim
-    ctx.fillStyle = THEME.colors.goldPrimary;
-    ctx.fillRect(-1.5, -bodyH + 4, 3, bodyH - 10);
-
-    // Ceramic mask / head
-    const headY = -this.height + 10;
-    ctx.fillStyle = THEME.colors.ceramicIvory;
-    ctx.strokeStyle = THEME.colors.goldBright;
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.arc(0, headY, 10, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Glowing aperture visor eye (shifted toward facing direction)
-    const eyeX = this.facing * 4;
-    ctx.fillStyle = THEME.colors.tealDeep;
-    ctx.beginPath();
-    ctx.arc(eyeX, headY, 4.2, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = THEME.colors.goldBright;
-    ctx.beginPath();
-    ctx.arc(eyeX, headY, 2, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
+    this.animator.render(ctx, this);
   }
 }
