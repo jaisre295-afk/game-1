@@ -32,6 +32,7 @@ export class GameScene {
 
     this.resonance = 0;
     this.coins = 0;
+    this.activeCheckpoint = { ...this.level.spawnPoint };
   }
 
   enter(params = {}, previousState) {
@@ -43,9 +44,11 @@ export class GameScene {
   reset() {
     this.resonance = 0;
     this.coins = 0;
+    this.activeCheckpoint = { ...this.level.spawnPoint };
     this.level.resetShards();
     this.level.resetCoins();
-    this.player.reset(this.level.spawnPoint.x, this.level.spawnPoint.y);
+    this.level.resetCheckpointsAndEnemies();
+    this.player.reset(this.activeCheckpoint.x, this.activeCheckpoint.y);
     this.camera.snapTo(this.player);
 
     this.eventBus.emit(EVENTS.CHAMBER_UPDATED, this.level.chamberName);
@@ -79,6 +82,17 @@ export class GameScene {
     if (gainedCoins > 0) {
       this.coins += gainedCoins;
       this.eventBus.emit(EVENTS.COINS_UPDATED, this.coins);
+    }
+
+    const newCheckpoint = this.level.updateCheckpoints(this.player);
+    if (newCheckpoint) {
+      this.activeCheckpoint = newCheckpoint;
+    }
+
+    if (this.level.checkEnemyCollision(this.player)) {
+      this.player.reset(this.activeCheckpoint.x, this.activeCheckpoint.y);
+      this.camera.snapTo(this.player);
+      return;
     }
 
     this.camera.follow(this.player, dt);

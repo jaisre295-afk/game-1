@@ -1,5 +1,7 @@
 import { THEME } from '../config/theme.js';
+import { Checkpoint } from '../entities/Checkpoint.js';
 import { Coin } from '../entities/Coin.js';
+import { Enemy } from '../entities/Enemy.js';
 import { Platform } from './Platform.js';
 
 /**
@@ -17,6 +19,8 @@ export class TempleLevel {
     this.pillars = this._buildPillars();
     this.shards = [];
     this.coins = [];
+    this.enemies = this._buildEnemies();
+    this.checkpoints = this._buildCheckpoints();
     this.resetShards();
     this.resetCoins();
   }
@@ -109,10 +113,45 @@ export class TempleLevel {
     this.coins = positions.map((pos, idx) => new Coin(pos.x, pos.y, idx * 0.55));
   }
 
+  _buildEnemies() {
+    return [
+      // Sunken center basin floor patrol
+      new Enemy({ platformY: 900, minX: 800, maxX: 1600, speed: 120, direction: 1 }),
+      // Left mid ledge patrol
+      new Enemy({ platformY: 650, minX: 492, maxX: 648, speed: 85, direction: -1 }),
+      // Upper right sanctum bridge patrol
+      new Enemy({ platformY: 560, minX: 1512, maxX: 1708, speed: 95, direction: 1 }),
+      // Right wing floor patrol
+      new Enemy({ platformY: 860, minX: 1700, maxX: 2220, speed: 130, direction: -1 }),
+    ];
+  }
+
+  _buildCheckpoints() {
+    return [
+      new Checkpoint({ x: 1200, platformY: 690 }),
+      new Checkpoint({ x: 1910, platformY: 740 }),
+    ];
+  }
+
+  resetCheckpointsAndEnemies() {
+    for (const checkpoint of this.checkpoints) {
+      checkpoint.reset();
+    }
+    for (const enemy of this.enemies) {
+      enemy.reset();
+    }
+  }
+
   update(dt) {
     this.time += dt;
     for (const coin of this.coins) {
       coin.update(dt);
+    }
+    for (const enemy of this.enemies) {
+      enemy.update(dt);
+    }
+    for (const checkpoint of this.checkpoints) {
+      checkpoint.update(dt);
     }
   }
 
@@ -139,6 +178,29 @@ export class TempleLevel {
   }
 
   /**
+   * Activate any checkpoint touched by the player and return its spawn point if newly activated.
+   * @param {{ x: number, y: number, width: number, height: number }} player
+   * @returns {{ x: number, y: number }|null}
+   */
+  updateCheckpoints(player) {
+    for (const checkpoint of this.checkpoints) {
+      if (checkpoint.tryActivate(player)) {
+        return checkpoint.getSpawnPoint();
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Return true if the player collides with any patrolling enemy.
+   * @param {{ x: number, y: number, width: number, height: number }} player
+   * @returns {boolean}
+   */
+  checkEnemyCollision(player) {
+    return this.enemies.some((enemy) => enemy.overlaps(player));
+  }
+
+  /**
    * Check if player touches any uncollected golden ceramic coins.
    * @param {{ x: number, y: number, width: number, height: number }} player
    * @returns {number} Number of newly collected coins this frame
@@ -151,6 +213,29 @@ export class TempleLevel {
       }
     }
     return collectedCount;
+  }
+
+  /**
+   * Activate any checkpoint touched by the player and return its spawn point if newly activated.
+   * @param {{ x: number, y: number, width: number, height: number }} player
+   * @returns {{ x: number, y: number }|null}
+   */
+  updateCheckpoints(player) {
+    for (const checkpoint of this.checkpoints) {
+      if (checkpoint.tryActivate(player)) {
+        return checkpoint.getSpawnPoint();
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Return true if the player collides with any patrolling enemy.
+   * @param {{ x: number, y: number, width: number, height: number }} player
+   * @returns {boolean}
+   */
+  checkEnemyCollision(player) {
+    return this.enemies.some((enemy) => enemy.overlaps(player));
   }
 
   /**
@@ -170,9 +255,15 @@ export class TempleLevel {
     for (const platform of this.platforms) {
       platform.render(ctx);
     }
+    for (const checkpoint of this.checkpoints) {
+      checkpoint.render(ctx);
+    }
     this._renderShards(ctx);
     for (const coin of this.coins) {
       coin.render(ctx, this.time);
+    }
+    for (const enemy of this.enemies) {
+      enemy.render(ctx);
     }
   }
 
