@@ -95,6 +95,15 @@ export class GameScene {
       return;
     }
 
+    if (this.level.checkExitGate(this.player)) {
+      this.eventBus.emit(EVENTS.LEVEL_COMPLETED, {
+        coins: this.coins,
+        totalCoins: this.level.coins.length,
+      });
+      this.stateMachine.transition(GAME_STATES.LEVEL_COMPLETE);
+      return;
+    }
+
     this.camera.follow(this.player, dt);
   }
 

@@ -41,6 +41,14 @@ function initGame() {
       gameScene.onResize(viewport);
     },
   });
+  stateMachine.register(GAME_STATES.LEVEL_COMPLETE, {
+    render(ctx, viewport) {
+      gameScene.render(ctx, viewport);
+    },
+    onResize(viewport) {
+      gameScene.onResize(viewport);
+    },
+  });
 
   // Wire UI overlays & HUD
   new UIManager({ eventBus, stateMachine });

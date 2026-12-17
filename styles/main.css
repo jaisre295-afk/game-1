@@ -321,6 +321,21 @@ body {
   color: var(--gold-bright);
 }
 
+/* Level Complete Stats */
+.complete-stats {
+  margin-bottom: 26px;
+  padding: 14px 18px;
+  background: rgba(11, 38, 43, 0.45);
+  border: 1px solid var(--gold-dim);
+}
+
+.complete-stat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 /* Controls List */
 .controls-list {
   list-style: none;

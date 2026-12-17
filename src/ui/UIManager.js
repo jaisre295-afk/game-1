@@ -17,10 +17,12 @@ export class UIManager {
       mainMenu: document.getElementById('main-menu'),
       hud: document.getElementById('hud'),
       pauseMenu: document.getElementById('pause-menu'),
+      levelCompleteMenu: document.getElementById('level-complete-menu'),
       controlsModal: document.getElementById('controls-modal'),
       hudChamber: document.getElementById('hud-chamber'),
       hudResonance: document.getElementById('hud-resonance'),
       hudCoins: document.getElementById('hud-coins'),
+      completeCoins: document.getElementById('complete-coins'),
       btnStart: document.getElementById('btn-start'),
       btnControls: document.getElementById('btn-controls'),
       btnCloseControls: document.getElementById('btn-close-controls'),
@@ -28,6 +30,8 @@ export class UIManager {
       btnResume: document.getElementById('btn-resume'),
       btnRestart: document.getElementById('btn-restart'),
       btnQuit: document.getElementById('btn-quit'),
+      btnContinue: document.getElementById('btn-continue'),
+      btnCompleteMenu: document.getElementById('btn-complete-menu'),
     };
 
     this._bindEvents();
@@ -62,6 +66,14 @@ export class UIManager {
       this.stateMachine.transition(GAME_STATES.MENU);
     });
 
+    this.elements.btnContinue?.addEventListener('click', () => {
+      this.stateMachine.transition(GAME_STATES.PLAYING, { reset: true });
+    });
+
+    this.elements.btnCompleteMenu?.addEventListener('click', () => {
+      this.stateMachine.transition(GAME_STATES.MENU);
+    });
+
     this.eventBus.on(EVENTS.STATE_CHANGED, ({ to }) => this._syncUIForState(to));
     this.eventBus.on(EVENTS.RESONANCE_UPDATED, (value) => {
       if (this.elements.hudResonance) {
@@ -78,12 +90,18 @@ export class UIManager {
         this.elements.hudChamber.textContent = name;
       }
     });
+    this.eventBus.on(EVENTS.LEVEL_COMPLETED, ({ coins, totalCoins }) => {
+      if (this.elements.completeCoins) {
+        this.elements.completeCoins.textContent = `${coins} / ${totalCoins}`;
+      }
+    });
   }
 
   _syncUIForState(state) {
     this._setOverlayVisible(this.elements.controlsModal, false);
     this._setOverlayVisible(this.elements.mainMenu, state === GAME_STATES.MENU);
     this._setOverlayVisible(this.elements.pauseMenu, state === GAME_STATES.PAUSED);
+    this._setOverlayVisible(this.elements.levelCompleteMenu, state === GAME_STATES.LEVEL_COMPLETE);
 
     if (this.elements.hud) {
       const showHud = state === GAME_STATES.PLAYING || state === GAME_STATES.PAUSED;

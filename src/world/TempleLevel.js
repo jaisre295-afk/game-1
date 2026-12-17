@@ -2,6 +2,7 @@ import { THEME } from '../config/theme.js';
 import { Checkpoint } from '../entities/Checkpoint.js';
 import { Coin } from '../entities/Coin.js';
 import { Enemy } from '../entities/Enemy.js';
+import { ExitGate } from '../entities/ExitGate.js';
 import { Platform } from './Platform.js';
 
 /**
@@ -21,6 +22,7 @@ export class TempleLevel {
     this.coins = [];
     this.enemies = this._buildEnemies();
     this.checkpoints = this._buildCheckpoints();
+    this.exitGate = new ExitGate({ x: 2290, platformY: 860 });
     this.resetShards();
     this.resetCoins();
   }
@@ -154,6 +156,7 @@ export class TempleLevel {
     for (const checkpoint of this.checkpoints) {
       checkpoint.update(dt);
     }
+    this.exitGate.update(dt);
   }
 
   /**
@@ -202,6 +205,15 @@ export class TempleLevel {
   }
 
   /**
+   * Return true if the player has reached the glowing iris exit gate.
+   * @param {{ x: number, y: number, width: number, height: number }} player
+   * @returns {boolean}
+   */
+  checkExitGate(player) {
+    return this.exitGate.overlaps(player);
+  }
+
+  /**
    * Check if player touches any uncollected golden ceramic coins.
    * @param {{ x: number, y: number, width: number, height: number }} player
    * @returns {number} Number of newly collected coins this frame
@@ -240,6 +252,15 @@ export class TempleLevel {
   }
 
   /**
+   * Return true if the player has reached the glowing iris exit gate.
+   * @param {{ x: number, y: number, width: number, height: number }} player
+   * @returns {boolean}
+   */
+  checkExitGate(player) {
+    return this.exitGate.overlaps(player);
+  }
+
+  /**
    * Render background temple architecture (non-solid).
    * @param {CanvasRenderingContext2D} ctx
    */
@@ -259,6 +280,7 @@ export class TempleLevel {
     for (const checkpoint of this.checkpoints) {
       checkpoint.render(ctx);
     }
+    this.exitGate.render(ctx);
     this._renderShards(ctx);
     for (const coin of this.coins) {
       coin.render(ctx, this.time);

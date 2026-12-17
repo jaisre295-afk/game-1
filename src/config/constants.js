@@ -5,6 +5,7 @@ export const GAME_STATES = Object.freeze({
   MENU: 'MENU',
   PLAYING: 'PLAYING',
   PAUSED: 'PAUSED',
+  LEVEL_COMPLETE: 'LEVEL_COMPLETE',
 });
 
 export const EVENTS = Object.freeze({
@@ -12,6 +13,7 @@ export const EVENTS = Object.freeze({
   RESONANCE_UPDATED: 'hud:resonanceUpdated',
   COINS_UPDATED: 'hud:coinsUpdated',
   CHAMBER_UPDATED: 'hud:chamberUpdated',
+  LEVEL_COMPLETED: 'game:levelCompleted',
   GAME_RESET: 'game:reset',
   PULSE_EMITTED: 'game:pulseEmitted',
 });
