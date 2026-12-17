@@ -103,7 +103,8 @@ export class GameScene {
       });
     }
 
-    if (this.level.checkEnemyCollision(this.player)) {
+    const fellInPit = this.player.y + this.player.height >= this.level.bounds.height - 2;
+    if (fellInPit || this.level.checkEnemyCollision(this.player)) {
       this.player.reset(this.activeCheckpoint.x, this.activeCheckpoint.y);
       this.camera.snapTo(this.player);
       return;

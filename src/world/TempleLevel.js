@@ -6,13 +6,13 @@ import { ExitGate } from '../entities/ExitGate.js';
 import { Platform } from './Platform.js';
 
 /**
- * Defines the temple chamber layout, solid platforms, decorative
- * background architecture, and collectible resonance shards.
+ * Defines the temple chamber layout, solid platforms, obstacles, decorative
+ * background architecture, collectibles, enemies, checkpoints, and exit gate.
  */
 export class TempleLevel {
   constructor() {
-    this.bounds = { width: 2400, height: 1000 };
-    this.spawnPoint = { x: 160, y: 780 };
+    this.bounds = { width: 3200, height: 1050 };
+    this.spawnPoint = { x: 120, y: 790 };
     this.chamberName = '01 // Kiln Atrium';
     this.time = 0;
 
@@ -22,62 +22,70 @@ export class TempleLevel {
     this.coins = [];
     this.enemies = this._buildEnemies();
     this.checkpoints = this._buildCheckpoints();
-    this.exitGate = new ExitGate({ x: 2290, platformY: 860 });
+    this.exitGate = new ExitGate({ x: 3120, platformY: 780 });
+
     this.resetShards();
     this.resetCoins();
   }
 
   _buildPlatforms() {
     return [
-      // Main temple floor (left, sunken center basin, right)
-      new Platform({ x: 0, y: 860, width: 760, height: 140, style: 'floor' }),
-      new Platform({ x: 760, y: 900, width: 880, height: 100, style: 'floor' }),
-      new Platform({ x: 1640, y: 860, width: 760, height: 140, style: 'floor' }),
+      // Zone 1: Entry Courtyard (warm-up floor & gentle first gap)
+      new Platform({ x: 0, y: 860, width: 480, height: 190, style: 'floor' }),
+      new Platform({ x: 590, y: 820, width: 190, height: 230, style: 'floor' }),
 
-      // Left atrium stepped ledges
-      new Platform({ x: 260, y: 750, width: 160, height: 26, style: 'ledge' }),
-      new Platform({ x: 480, y: 650, width: 180, height: 26, style: 'ledge' }),
-      new Platform({ x: 160, y: 550, width: 200, height: 26, style: 'ledge' }),
+      // Optional upper courtyard ledges
+      new Platform({ x: 240, y: 760, width: 150, height: 24, style: 'ledge' }),
+      new Platform({ x: 430, y: 670, width: 160, height: 24, style: 'ledge' }),
+      new Platform({ x: 200, y: 580, width: 180, height: 24, style: 'ledge' }),
 
-      // Central Aperture Altar & flanking steps
-      new Platform({ x: 790, y: 780, width: 160, height: 26, style: 'ledge' }),
-      new Platform({ x: 1450, y: 780, width: 160, height: 26, style: 'ledge' }),
-      new Platform({ x: 1020, y: 690, width: 360, height: 34, style: 'altar' }),
+      // Zone 2: Sunken Kiln Basin & Central Aperture Altar
+      new Platform({ x: 860, y: 900, width: 680, height: 150, style: 'floor' }),
+      new Platform({ x: 1170, y: 825, width: 56, height: 75, style: 'pillar' }), // Hop-over obstacle
+      new Platform({ x: 840, y: 780, width: 150, height: 24, style: 'ledge' }),
+      new Platform({ x: 1080, y: 700, width: 240, height: 32, style: 'altar' }),
+      new Platform({ x: 1410, y: 780, width: 150, height: 24, style: 'ledge' }),
 
-      // Upper sanctum bridges
-      new Platform({ x: 680, y: 560, width: 220, height: 24, style: 'ledge' }),
-      new Platform({ x: 1500, y: 560, width: 220, height: 24, style: 'ledge' }),
-      new Platform({ x: 1090, y: 460, width: 220, height: 26, style: 'altar' }),
+      // Zone 3: Suspended Terraces & Forgiving Lower Route
+      new Platform({ x: 1650, y: 840, width: 210, height: 210, style: 'floor' }),
+      new Platform({ x: 1960, y: 760, width: 190, height: 26, style: 'ledge' }),
+      new Platform({ x: 2240, y: 675, width: 210, height: 26, style: 'ledge' }),
+      // Forgiving lower basin path below suspended terraces
+      new Platform({ x: 2020, y: 900, width: 280, height: 150, style: 'floor' }),
+      new Platform({ x: 2380, y: 820, width: 140, height: 230, style: 'floor' }),
 
-      // Right wing ledges
-      new Platform({ x: 1820, y: 740, width: 180, height: 26, style: 'ledge' }),
-      new Platform({ x: 2050, y: 630, width: 210, height: 26, style: 'ledge' }),
-      new Platform({ x: 1800, y: 510, width: 170, height: 26, style: 'ledge' }),
+      // Zone 4: Sanctum Approach, Obstacle Block & Exit Dais
+      new Platform({ x: 2550, y: 740, width: 260, height: 310, style: 'floor' }),
+      new Platform({ x: 2660, y: 685, width: 48, height: 55, style: 'pillar' }), // Hop-over obstacle
+      new Platform({ x: 2680, y: 560, width: 200, height: 24, style: 'altar' }), // Bonus high overlook
+      new Platform({ x: 2925, y: 780, width: 275, height: 270, style: 'floor' }),
     ];
   }
 
   _buildPillars() {
     return [
-      { x: 120, width: 54 },
-      { x: 540, width: 48 },
-      { x: 960, width: 60 },
-      { x: 1440, width: 60 },
-      { x: 1860, width: 48 },
-      { x: 2240, width: 54 },
+      { x: 140, width: 52 },
+      { x: 640, width: 48 },
+      { x: 1020, width: 58 },
+      { x: 1360, width: 58 },
+      { x: 1740, width: 48 },
+      { x: 2140, width: 52 },
+      { x: 2620, width: 52 },
+      { x: 3040, width: 54 },
     ];
   }
 
   resetShards() {
     const positions = [
-      { x: 340, y: 705 },
-      { x: 570, y: 605 },
-      { x: 260, y: 505 },
-      { x: 870, y: 735 },
-      { x: 1200, y: 640 },
-      { x: 1200, y: 410 },
-      { x: 1910, y: 695 },
-      { x: 2155, y: 585 },
-      { x: 1885, y: 465 },
+      { x: 315, y: 715 },
+      { x: 510, y: 625 },
+      { x: 290, y: 535 },
+      { x: 915, y: 735 },
+      { x: 1200, y: 645 },
+      { x: 1485, y: 735 },
+      { x: 1755, y: 790 },
+      { x: 2345, y: 630 },
+      { x: 2780, y: 515 },
     ];
 
     this.shards = positions.map((pos, idx) => ({
@@ -91,25 +99,26 @@ export class TempleLevel {
 
   resetCoins() {
     const positions = [
-      // Starting floor
-      { x: 300, y: 828 },
-      { x: 360, y: 828 },
-      // Left ledges
-      { x: 520, y: 616 },
-      { x: 210, y: 516 },
-      // Sunken center basin
-      { x: 1020, y: 868 },
-      { x: 1200, y: 868 },
-      { x: 1380, y: 868 },
-      // Central altar & upper bridges
-      { x: 1120, y: 656 },
-      { x: 1280, y: 656 },
-      { x: 760, y: 526 },
-      { x: 1610, y: 526 },
-      // Right wing platforms & floor
-      { x: 1530, y: 746 },
-      { x: 1850, y: 828 },
-      { x: 2100, y: 596 },
+      // Zone 1
+      { x: 260, y: 826 },
+      { x: 330, y: 826 },
+      { x: 685, y: 786 },
+      { x: 510, y: 636 },
+      // Zone 2
+      { x: 1020, y: 866 },
+      { x: 1198, y: 786 },
+      { x: 1380, y: 866 },
+      { x: 1140, y: 664 },
+      { x: 1260, y: 664 },
+      // Zone 3
+      { x: 1755, y: 806 },
+      { x: 2160, y: 866 },
+      { x: 2310, y: 640 },
+      { x: 2380, y: 640 },
+      // Zone 4
+      { x: 2684, y: 648 },
+      { x: 2740, y: 526 },
+      { x: 2820, y: 526 },
     ];
 
     this.coins = positions.map((pos, idx) => new Coin(pos.x, pos.y, idx * 0.55));
@@ -117,22 +126,21 @@ export class TempleLevel {
 
   _buildEnemies() {
     return [
-      // Sunken center basin floor patrol
-      new Enemy({ platformY: 900, minX: 800, maxX: 1600, speed: 120, direction: 1 }),
-      // Left mid ledge patrol
-      new Enemy({ platformY: 650, minX: 492, maxX: 648, speed: 85, direction: -1 }),
-      // Upper right sanctum bridge patrol
-      new Enemy({ platformY: 560, minX: 1512, maxX: 1708, speed: 95, direction: 1 }),
-      // Right wing floor patrol
-      new Enemy({ platformY: 860, minX: 1700, maxX: 2220, speed: 130, direction: -1 }),
+      // Zone 2: Sunken basin patrols on either side of the central pillar obstacle
+      new Enemy({ platformY: 900, minX: 880, maxX: 1155, speed: 95, direction: 1 }),
+      new Enemy({ platformY: 900, minX: 1240, maxX: 1525, speed: 95, direction: -1 }),
+      // Zone 3: Suspended terrace patrol
+      new Enemy({ platformY: 675, minX: 2255, maxX: 2435, speed: 85, direction: 1 }),
+      // Zone 4: Sanctum dais guard before the Exit Gate
+      new Enemy({ platformY: 780, minX: 2940, maxX: 3075, speed: 85, direction: -1 }),
     ];
   }
 
   _buildCheckpoints() {
     return [
-      new Checkpoint({ x: 260, platformY: 550 }),
-      new Checkpoint({ x: 1200, platformY: 690 }),
-      new Checkpoint({ x: 1910, platformY: 740 }),
+      new Checkpoint({ x: 290, platformY: 580 }),
+      new Checkpoint({ x: 1200, platformY: 700 }),
+      new Checkpoint({ x: 2055, platformY: 760 }),
     ];
   }
 
@@ -179,38 +187,6 @@ export class TempleLevel {
     }
 
     return collectedCount;
-  }
-
-  /**
-   * Activate any checkpoint touched by the player and return its spawn point if newly activated.
-   * @param {{ x: number, y: number, width: number, height: number }} player
-   * @returns {{ x: number, y: number }|null}
-   */
-  updateCheckpoints(player) {
-    for (const checkpoint of this.checkpoints) {
-      if (checkpoint.tryActivate(player)) {
-        return checkpoint.getSpawnPoint();
-      }
-    }
-    return null;
-  }
-
-  /**
-   * Return true if the player collides with any patrolling enemy.
-   * @param {{ x: number, y: number, width: number, height: number }} player
-   * @returns {boolean}
-   */
-  checkEnemyCollision(player) {
-    return this.enemies.some((enemy) => enemy.overlaps(player));
-  }
-
-  /**
-   * Return true if the player has reached the glowing iris exit gate.
-   * @param {{ x: number, y: number, width: number, height: number }} player
-   * @returns {boolean}
-   */
-  checkExitGate(player) {
-    return this.exitGate.overlaps(player);
   }
 
   /**
@@ -270,7 +246,7 @@ export class TempleLevel {
   }
 
   /**
-   * Render solid platforms and interactive shards.
+   * Render solid platforms, obstacles, checkpoints, collectibles, enemies, and exit gate.
    * @param {CanvasRenderingContext2D} ctx
    */
   renderForeground(ctx) {
