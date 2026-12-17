@@ -1,7 +1,7 @@
 import { THEME } from '../config/theme.js';
 
 /**
- * Temple obelisk checkpoint that activates when touched by the player.
+ * Glowing golden ceramic obelisk checkpoint that activates when touched by the player.
  */
 export class Checkpoint {
   /**
@@ -12,10 +12,12 @@ export class Checkpoint {
   constructor({ x, platformY }) {
     this.x = x;
     this.platformY = platformY;
-    this.width = 24;
-    this.height = 54;
+    this.width = 28;
+    this.height = 58;
     this.activated = false;
     this.glowProgress = 0;
+    this.pulseTimer = 0;
+    this.pulseDuration = 0.45;
     this.time = 0;
   }
 
@@ -33,12 +35,17 @@ export class Checkpoint {
   reset() {
     this.activated = false;
     this.glowProgress = 0;
+    this.pulseTimer = 0;
   }
 
   update(dt) {
     this.time += dt;
     const target = this.activated ? 1 : 0;
     this.glowProgress += (target - this.glowProgress) * (1 - Math.exp(-8 * dt));
+
+    if (this.activated && this.pulseTimer < this.pulseDuration) {
+      this.pulseTimer = Math.min(this.pulseDuration, this.pulseTimer + dt);
+    }
   }
 
   /**
@@ -59,6 +66,7 @@ export class Checkpoint {
 
     if (overlaps) {
       this.activated = true;
+      this.pulseTimer = 0;
       return true;
     }
 
@@ -68,14 +76,27 @@ export class Checkpoint {
   render(ctx) {
     const cx = this.x;
     const baseY = this.platformY;
+    const beaconY = -58 + Math.sin(this.time * 3) * 2.5;
 
     ctx.save();
     ctx.translate(cx, baseY);
 
-    // Ceramic pedestal base
+    // Warm golden aura (subtle when dormant, bright & pulsing when activated)
+    const auraRadius = 18 + this.glowProgress * 22 + Math.sin(this.time * 4) * 2 * this.glowProgress;
+    const auraAlpha = 0.22 + this.glowProgress * 0.58;
+    const aura = ctx.createRadialGradient(0, beaconY, 2, 0, beaconY, auraRadius);
+    aura.addColorStop(0, `rgba(242, 207, 126, ${auraAlpha})`);
+    aura.addColorStop(0.55, `rgba(201, 162, 77, ${auraAlpha * 0.45})`);
+    aura.addColorStop(1, 'rgba(201, 162, 77, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, beaconY, auraRadius, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ceramic & gold obelisk pedestal
     ctx.fillStyle = THEME.colors.obsidian;
-    ctx.strokeStyle = this.activated ? THEME.colors.goldBright : THEME.colors.goldDim;
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = this.activated ? THEME.colors.goldBright : THEME.colors.goldPrimary;
+    ctx.lineWidth = this.activated ? 1.8 : 1.2;
     ctx.beginPath();
     ctx.moveTo(-12, 0);
     ctx.lineTo(-7, -42);
@@ -86,27 +107,39 @@ export class Checkpoint {
     ctx.fill();
     ctx.stroke();
 
-    // Central rune slit
-    ctx.fillStyle = this.activated ? THEME.colors.tealGlow : 'rgba(37, 122, 133, 0.25)';
+    // Central golden rune slit
+    ctx.fillStyle = this.activated ? THEME.colors.goldBright : 'rgba(201, 162, 77, 0.35)';
     ctx.fillRect(-1.5, -38, 3, 28);
 
-    // Floating aperture beacon above obelisk when active
-    const beaconY = -58 + Math.sin(this.time * 3) * 2.5;
-    if (this.glowProgress > 0.02) {
-      const aura = ctx.createRadialGradient(0, beaconY, 2, 0, beaconY, 22 * this.glowProgress);
-      aura.addColorStop(0, 'rgba(242, 207, 126, 0.7)');
-      aura.addColorStop(0.5, 'rgba(59, 178, 191, 0.3)');
-      aura.addColorStop(1, 'rgba(59, 178, 191, 0)');
-      ctx.fillStyle = aura;
+    // Activation expanding golden ring pulse
+    if (this.activated && this.pulseTimer < this.pulseDuration) {
+      const t = this.pulseTimer / this.pulseDuration;
+      const easeOut = 1 - Math.pow(1 - t, 3);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - t);
+      ctx.strokeStyle = THEME.colors.goldBright;
+      ctx.lineWidth = 2.2 * (1 - t);
       ctx.beginPath();
-      ctx.arc(0, beaconY, 22 * this.glowProgress, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(0, beaconY, 6 + easeOut * 34, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     }
 
-    ctx.fillStyle = this.activated ? THEME.colors.goldBright : THEME.colors.tealMid;
+    // Floating golden diamond beacon
+    const orbSize = this.activated ? 6.5 : 4.5;
+    ctx.fillStyle = this.activated ? THEME.colors.goldBright : THEME.colors.goldPrimary;
+    ctx.strokeStyle = THEME.colors.ceramicIvory;
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.arc(0, beaconY, 4.5, 0, Math.PI * 2);
+    ctx.moveTo(0, beaconY - orbSize);
+    ctx.lineTo(orbSize * 0.75, beaconY);
+    ctx.lineTo(0, beaconY + orbSize);
+    ctx.lineTo(-orbSize * 0.75, beaconY);
+    ctx.closePath();
     ctx.fill();
+    if (this.activated) {
+      ctx.stroke();
+    }
 
     ctx.restore();
   }

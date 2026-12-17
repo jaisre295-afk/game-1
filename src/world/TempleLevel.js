@@ -128,6 +128,7 @@ export class TempleLevel {
 
   _buildCheckpoints() {
     return [
+      new Checkpoint({ x: 260, platformY: 550 }),
       new Checkpoint({ x: 1200, platformY: 690 }),
       new Checkpoint({ x: 1910, platformY: 740 }),
     ];
