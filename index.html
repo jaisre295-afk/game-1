@@ -47,24 +47,35 @@
 
       <!-- In-Game HUD -->
       <header id="hud" class="hud hidden" aria-label="Game HUD">
-        <div class="hud-panel hud-left">
-          <span class="hud-label">CHAMBER</span>
-          <span id="hud-chamber" class="hud-value">01 // Kiln Atrium</span>
+        <div class="hud-cluster">
+          <div class="hud-panel">
+            <span class="hud-label">LEVEL</span>
+            <span id="hud-chamber" class="hud-value gold-text">01 // Kiln Atrium</span>
+          </div>
+
+          <div class="hud-panel">
+            <span class="hud-label">CHECKPOINT</span>
+            <span id="hud-checkpoint" class="hud-value checkpoint-badge">
+              <span class="cp-dot" aria-hidden="true"></span>
+              <span id="hud-checkpoint-text">Start</span>
+            </span>
+          </div>
         </div>
 
-        <div class="hud-center-group">
-          <div class="hud-panel hud-center">
+        <div class="hud-cluster">
+          <div class="hud-panel">
+            <span class="hud-label">COINS</span>
+            <span class="hud-value-row">
+              <span class="coin-pip" aria-hidden="true"></span>
+              <span id="hud-coins" class="hud-value gold-text">0 / 14</span>
+            </span>
+          </div>
+
+          <div class="hud-panel">
             <span class="hud-label">RESONANCE</span>
             <span id="hud-resonance" class="hud-value gold-text">0</span>
           </div>
 
-          <div class="hud-panel hud-center">
-            <span class="hud-label">COINS</span>
-            <span id="hud-coins" class="hud-value gold-text">0</span>
-          </div>
-        </div>
-
-        <div class="hud-panel hud-right">
           <button id="btn-pause" class="btn btn-icon" type="button" title="Pause (Esc)">
             Pause
           </button>

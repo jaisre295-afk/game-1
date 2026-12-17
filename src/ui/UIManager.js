@@ -23,6 +23,8 @@ export class UIManager {
       exitModal: document.getElementById('exit-modal'),
       controlsModal: document.getElementById('controls-modal'),
       hudChamber: document.getElementById('hud-chamber'),
+      hudCheckpoint: document.getElementById('hud-checkpoint'),
+      hudCheckpointText: document.getElementById('hud-checkpoint-text'),
       hudResonance: document.getElementById('hud-resonance'),
       hudCoins: document.getElementById('hud-coins'),
       completeCoins: document.getElementById('complete-coins'),
@@ -117,9 +119,20 @@ export class UIManager {
         this.elements.hudResonance.textContent = String(value);
       }
     });
-    this.eventBus.on(EVENTS.COINS_UPDATED, (value) => {
-      if (this.elements.hudCoins) {
-        this.elements.hudCoins.textContent = String(value);
+    this.eventBus.on(EVENTS.COINS_UPDATED, (payload) => {
+      if (!this.elements.hudCoins) return;
+      if (typeof payload === 'object' && payload !== null) {
+        this.elements.hudCoins.textContent = `${payload.coins} / ${payload.totalCoins}`;
+      } else {
+        this.elements.hudCoins.textContent = String(payload);
+      }
+    });
+    this.eventBus.on(EVENTS.CHECKPOINT_UPDATED, ({ active, label }) => {
+      if (this.elements.hudCheckpoint) {
+        this.elements.hudCheckpoint.classList.toggle('active', Boolean(active));
+      }
+      if (this.elements.hudCheckpointText) {
+        this.elements.hudCheckpointText.textContent = label;
       }
     });
     this.eventBus.on(EVENTS.CHAMBER_UPDATED, (name) => {

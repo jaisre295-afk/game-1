@@ -12,6 +12,7 @@ export const EVENTS = Object.freeze({
   STATE_CHANGED: 'state:changed',
   RESONANCE_UPDATED: 'hud:resonanceUpdated',
   COINS_UPDATED: 'hud:coinsUpdated',
+  CHECKPOINT_UPDATED: 'hud:checkpointUpdated',
   CHAMBER_UPDATED: 'hud:chamberUpdated',
   LEVEL_COMPLETED: 'game:levelCompleted',
   GAME_RESET: 'game:reset',

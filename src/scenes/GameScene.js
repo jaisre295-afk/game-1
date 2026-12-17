@@ -53,7 +53,14 @@ export class GameScene {
 
     this.eventBus.emit(EVENTS.CHAMBER_UPDATED, this.level.chamberName);
     this.eventBus.emit(EVENTS.RESONANCE_UPDATED, this.resonance);
-    this.eventBus.emit(EVENTS.COINS_UPDATED, this.coins);
+    this.eventBus.emit(EVENTS.COINS_UPDATED, {
+      coins: this.coins,
+      totalCoins: this.level.coins.length,
+    });
+    this.eventBus.emit(EVENTS.CHECKPOINT_UPDATED, {
+      active: false,
+      label: 'Start',
+    });
     this.eventBus.emit(EVENTS.GAME_RESET);
   }
 
@@ -81,12 +88,19 @@ export class GameScene {
     const gainedCoins = this.level.collectCoins(this.player);
     if (gainedCoins > 0) {
       this.coins += gainedCoins;
-      this.eventBus.emit(EVENTS.COINS_UPDATED, this.coins);
+      this.eventBus.emit(EVENTS.COINS_UPDATED, {
+        coins: this.coins,
+        totalCoins: this.level.coins.length,
+      });
     }
 
     const newCheckpoint = this.level.updateCheckpoints(this.player);
     if (newCheckpoint) {
       this.activeCheckpoint = newCheckpoint;
+      this.eventBus.emit(EVENTS.CHECKPOINT_UPDATED, {
+        active: true,
+        label: 'Active',
+      });
     }
 
     if (this.level.checkEnemyCollision(this.player)) {

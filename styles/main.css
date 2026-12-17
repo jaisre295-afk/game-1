@@ -332,41 +332,79 @@ body {
   visibility: hidden;
 }
 
-.hud-center-group {
+.hud-cluster {
   display: flex;
-  gap: 12px;
-  align-items: flex-start;
+  gap: 10px;
+  align-items: stretch;
 }
 
 .hud-panel {
   pointer-events: auto;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 10px 16px;
-  background: rgba(14, 18, 20, 0.76);
-  border: 1px solid var(--gold-dim);
-  backdrop-filter: blur(4px);
-}
-
-.hud-right {
-  padding: 0;
-  background: transparent;
-  border: none;
-  backdrop-filter: none;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 14px;
+  background: linear-gradient(180deg, rgba(18, 25, 28, 0.86) 0%, rgba(11, 30, 34, 0.84) 100%);
+  border: 1px solid rgba(201, 162, 77, 0.36);
+  border-top: 2px solid var(--gold-primary);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(5px);
 }
 
 .hud-label {
-  font-size: 0.65rem;
+  font-size: 0.62rem;
+  font-weight: 600;
   letter-spacing: 0.2em;
-  color: var(--text-muted);
+  color: var(--gold-primary);
 }
 
 .hud-value {
   font-family: var(--font-display);
-  font-size: 0.95rem;
-  letter-spacing: 0.08em;
+  font-size: 0.94rem;
+  letter-spacing: 0.06em;
   color: var(--ceramic-ivory);
+}
+
+.hud-value-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.coin-pip {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--gold-bright), var(--gold-primary));
+  border: 1px solid var(--ceramic-ivory);
+  box-shadow: 0 0 8px rgba(242, 207, 126, 0.5);
+}
+
+.checkpoint-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-muted);
+  transition: color 0.25s ease;
+}
+
+.checkpoint-badge.active {
+  color: var(--gold-bright);
+}
+
+.cp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(201, 162, 77, 0.35);
+  border: 1px solid var(--gold-primary);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.checkpoint-badge.active .cp-dot {
+  background: var(--gold-bright);
+  box-shadow: 0 0 10px rgba(242, 207, 126, 0.85);
 }
 
 .gold-text {
