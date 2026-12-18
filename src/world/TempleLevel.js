@@ -3,6 +3,7 @@ import { Checkpoint } from '../entities/Checkpoint.js';
 import { Coin } from '../entities/Coin.js';
 import { Enemy } from '../entities/Enemy.js';
 import { ExitGate } from '../entities/ExitGate.js';
+import { PassageGate, PressurePlate } from '../entities/PressurePlate.js';
 import { TempleArchitecture } from '../graphics/TempleArchitecture.js';
 import { Platform } from './Platform.js';
 
@@ -27,6 +28,10 @@ export class TempleLevel {
     this.coins = [];
     this.enemies = this._buildEnemies();
     this.checkpoints = this._buildCheckpoints();
+    this.passageGate = new PassageGate({ x: 2770, y: 635, width: 28, height: 105 });
+    this.pressurePlates = [
+      new PressurePlate({ x: 2605, platformY: 740, targetGate: this.passageGate }),
+    ];
     this.exitGate = new ExitGate({ x: 3120, platformY: 780 });
 
     this.resetShards();
@@ -177,12 +182,25 @@ export class TempleLevel {
     for (const enemy of this.enemies) {
       enemy.reset();
     }
+    for (const plate of this.pressurePlates) {
+      plate.reset();
+    }
+  }
+
+  getSolidSolids() {
+    if (this.passageGate?.isSolid) {
+      return [...this.platforms, this.passageGate];
+    }
+    return this.platforms;
   }
 
   update(dt) {
     this.time += dt;
     for (const platform of this.platforms) {
       platform.update(dt);
+    }
+    for (const plate of this.pressurePlates) {
+      plate.update(dt);
     }
     for (const coin of this.coins) {
       coin.update(dt);
@@ -248,6 +266,21 @@ export class TempleLevel {
   }
 
   /**
+   * Activate any pressure plate stepped on by the player.
+   * @param {{ x: number, y: number, width: number, height: number }} player
+   * @returns {boolean} True if a plate was newly activated this frame
+   */
+  updatePressurePlates(player) {
+    let activated = false;
+    for (const plate of this.pressurePlates) {
+      if (plate.tryActivate(player)) {
+        activated = true;
+      }
+    }
+    return activated;
+  }
+
+  /**
    * Return true if the player collides with any patrolling enemy.
    * @param {{ x: number, y: number, width: number, height: number }} player
    * @returns {boolean}
@@ -284,6 +317,10 @@ export class TempleLevel {
     for (const checkpoint of this.checkpoints) {
       checkpoint.render(ctx);
     }
+    for (const plate of this.pressurePlates) {
+      plate.render(ctx);
+    }
+    this.passageGate.render(ctx);
     this.exitGate.render(ctx);
     this._renderShards(ctx);
     for (const coin of this.coins) {

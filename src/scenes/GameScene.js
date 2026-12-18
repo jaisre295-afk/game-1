@@ -98,7 +98,7 @@ export class GameScene {
 
     this.backdrop.update(dt);
     this.level.update(dt);
-    this.player.update(dt, this.input, this.level.platforms, this.level.bounds);
+    this.player.update(dt, this.input, this.level.getSolidSolids(), this.level.bounds);
     this.particles.update(dt);
 
     // Jump & landing dust feedback (read-only observation of player state)
@@ -156,6 +156,18 @@ export class GameScene {
       this.eventBus.emit(EVENTS.CHECKPOINT_UPDATED, {
         active: true,
         label: 'Active',
+      });
+    }
+
+    if (this.level.updatePressurePlates(this.player)) {
+      this.sound.playCheckpoint();
+      this.particles.emit({
+        x: this.player.x + this.player.width * 0.5,
+        y: this.player.y + this.player.height,
+        count: 12,
+        color: THEME.colors.goldBright,
+        speed: 110,
+        life: 0.45,
       });
     }
 
