@@ -73,6 +73,12 @@ export class SoundManager {
     this._playTone({ freq: 587.33, duration: 0.42, type: 'triangle', volume: 0.06, delay: 0.08 });
   }
 
+  playPuzzleSolved() {
+    this._playTone({ freq: 440, duration: 0.28, type: 'triangle', volume: 0.07 });
+    this._playTone({ freq: 554.37, duration: 0.32, type: 'triangle', volume: 0.06, delay: 0.07 });
+    this._playTone({ freq: 659.25, duration: 0.4, type: 'sine', volume: 0.07, delay: 0.14 });
+  }
+
   playRespawn() {
     this._playTone({ freq: 190, endFreq: 85, duration: 0.24, type: 'sawtooth', volume: 0.05 });
   }

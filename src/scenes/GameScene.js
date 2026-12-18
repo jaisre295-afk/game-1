@@ -160,7 +160,7 @@ export class GameScene {
     }
 
     if (this.level.updatePressurePlates(this.player)) {
-      this.sound.playCheckpoint();
+      this.sound.playPuzzleSolved();
       this.particles.emit({
         x: this.player.x + this.player.width * 0.5,
         y: this.player.y + this.player.height,
@@ -176,7 +176,7 @@ export class GameScene {
     }
 
     if (this.level.updateBeamPuzzle(dt, this.player)) {
-      this.sound.playCheckpoint();
+      this.sound.playPuzzleSolved();
       this.particles.emit({
         x: this.level.beamReceiver.x,
         y: this.level.beamReceiver.y,

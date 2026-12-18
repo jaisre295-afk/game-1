@@ -39,6 +39,7 @@ export class UIManager {
       btnControls: document.getElementById('btn-controls'),
       btnCloseControls: document.getElementById('btn-close-controls'),
       btnPause: document.getElementById('btn-pause'),
+      btnMute: document.getElementById('btn-mute'),
       btnResume: document.getElementById('btn-resume'),
       btnRestart: document.getElementById('btn-restart'),
       btnQuit: document.getElementById('btn-quit'),
@@ -80,7 +81,17 @@ export class UIManager {
     });
 
     this.elements.toggleSound?.addEventListener('change', (e) => {
-      this.eventBus.emit(EVENTS.SOUND_TOGGLED, e.target.checked);
+      const enabled = e.target.checked;
+      if (this.elements.btnMute) {
+        this.elements.btnMute.textContent = enabled ? 'Sound: On' : 'Sound: Off';
+      }
+      this.eventBus.emit(EVENTS.SOUND_TOGGLED, enabled);
+    });
+
+    this.elements.btnMute?.addEventListener('click', () => {
+      if (!this.elements.toggleSound) return;
+      this.elements.toggleSound.checked = !this.elements.toggleSound.checked;
+      this.elements.toggleSound.dispatchEvent(new Event('change'));
     });
 
     this.elements.toggleVignette?.addEventListener('change', (e) => {
