@@ -171,6 +171,22 @@ export class GameScene {
       });
     }
 
+    if (this.input.wasPressed('KeyE') && this.level.tryRotateMirror()) {
+      this.sound.playShard();
+    }
+
+    if (this.level.updateBeamPuzzle(dt, this.player)) {
+      this.sound.playCheckpoint();
+      this.particles.emit({
+        x: this.level.beamReceiver.x,
+        y: this.level.beamReceiver.y,
+        count: 14,
+        color: THEME.colors.goldBright,
+        speed: 120,
+        life: 0.45,
+      });
+    }
+
     const fellInPit = this.player.y + this.player.height >= this.level.bounds.height - 2;
     if (fellInPit || this.level.checkEnemyCollision(this.player)) {
       this.sound.playRespawn();

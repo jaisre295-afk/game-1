@@ -1,4 +1,5 @@
 import { THEME } from '../config/theme.js';
+import { BeamEmitter, BeamMirror, BeamReceiver } from '../entities/BeamPuzzle.js';
 import { Checkpoint } from '../entities/Checkpoint.js';
 import { Coin } from '../entities/Coin.js';
 import { Enemy } from '../entities/Enemy.js';
@@ -32,6 +33,17 @@ export class TempleLevel {
     this.pressurePlates = [
       new PressurePlate({ x: 2605, platformY: 740, targetGate: this.passageGate }),
     ];
+
+    this.beamGate = new PassageGate({ x: 1835, y: 735, width: 26, height: 105 });
+    this.beamMirror = new BeamMirror({ x: 1795, platformY: 840, initialAngleIndex: 1 });
+    this.beamReceiver = new BeamReceiver({ x: 1795, y: 690, targetGate: this.beamGate });
+    this.beamEmitter = new BeamEmitter({
+      x: 1675,
+      y: 804,
+      mirror: this.beamMirror,
+      receiver: this.beamReceiver,
+    });
+
     this.exitGate = new ExitGate({ x: 3120, platformY: 780 });
 
     this.resetShards();
@@ -185,13 +197,18 @@ export class TempleLevel {
     for (const plate of this.pressurePlates) {
       plate.reset();
     }
+    this.beamEmitter.reset();
   }
 
   getSolidSolids() {
+    const solids = [...this.platforms];
     if (this.passageGate?.isSolid) {
-      return [...this.platforms, this.passageGate];
+      solids.push(this.passageGate);
     }
-    return this.platforms;
+    if (this.beamGate?.isSolid) {
+      solids.push(this.beamGate);
+    }
+    return solids;
   }
 
   update(dt) {
@@ -281,6 +298,28 @@ export class TempleLevel {
   }
 
   /**
+   * Update beam puzzle reflection and return true if receiver newly activated.
+   * @param {number} dt
+   * @param {{ x: number, y: number, width: number, height: number }} player
+   * @returns {boolean}
+   */
+  updateBeamPuzzle(dt, player) {
+    return this.beamEmitter.update(dt, player);
+  }
+
+  /**
+   * Rotate mirror if player is nearby.
+   * @returns {boolean}
+   */
+  tryRotateMirror() {
+    if (this.beamMirror.playerNearby) {
+      this.beamMirror.rotate();
+      return true;
+    }
+    return false;
+  }
+
+  /**
    * Return true if the player collides with any patrolling enemy.
    * @param {{ x: number, y: number, width: number, height: number }} player
    * @returns {boolean}
@@ -321,6 +360,8 @@ export class TempleLevel {
       plate.render(ctx);
     }
     this.passageGate.render(ctx);
+    this.beamGate.render(ctx);
+    this.beamEmitter.render(ctx);
     this.exitGate.render(ctx);
     this._renderShards(ctx);
     for (const coin of this.coins) {
