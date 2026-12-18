@@ -201,27 +201,48 @@ export class UIManager {
       1: '01 // Kiln Atrium',
       2: '02 // Sanctum Gallery',
       3: '03 // Iris Vault',
+      4: '04 // Glazed Nave',
+      5: '05 // Ember Steps',
+      6: '06 // Astral Bridge',
+      7: '07 // Gilded Cistern',
+      8: '08 // Mirror Hall',
+      9: '09 // Obsidian Spire',
+      10: '10 // Grand Aperture',
     };
     this.elements.levelsList.innerHTML = '';
 
     for (let lvl = 1; lvl <= this.progress.totalLevels; lvl++) {
       const unlocked = this.progress.isUnlocked(lvl);
       const completed = this.progress.isCompleted(lvl);
+      const stars = this.progress.getStars(lvl);
 
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'level-card';
+      btn.className = `level-card${completed ? ' completed' : ''}`;
       btn.disabled = !unlocked;
 
       const title = document.createElement('span');
       title.textContent = names[lvl] || `Chamber ${lvl}`;
 
+      const meta = document.createElement('span');
+      meta.className = 'level-card-meta';
+
       const badge = document.createElement('span');
       badge.className = 'level-badge';
       badge.textContent = completed ? 'Completed' : unlocked ? 'Unlocked' : 'Locked';
+      meta.appendChild(badge);
+
+      if (completed) {
+        const starEl = document.createElement('span');
+        starEl.className = 'level-stars';
+        const filled = '★'.repeat(stars);
+        const empty = '☆'.repeat(Math.max(0, 3 - stars));
+        starEl.textContent = `${filled}${empty}`;
+        meta.appendChild(starEl);
+      }
 
       btn.appendChild(title);
-      btn.appendChild(badge);
+      btn.appendChild(meta);
       btn.addEventListener('click', () => {
         this.stateMachine.transition(GAME_STATES.PLAYING, { reset: true, level: lvl });
       });

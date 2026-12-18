@@ -37,7 +37,7 @@ export class GameScene {
 
     this.particles = new ParticleSystem();
     this.sound = new SoundManager();
-    this.progress = new ProgressManager(3);
+    this.progress = new ProgressManager(10);
 
     this.currentLevel = this.progress.getUnlockedLevel();
     this.resonance = 0;
@@ -226,14 +226,18 @@ export class GameScene {
 
     if (this.level.checkExitGate(this.player)) {
       this.sound.playLevelComplete();
-      this.progress.completeLevel(this.currentLevel);
+      const totalCoins = this.level.coins.length;
+      const ratio = totalCoins > 0 ? this.coins / totalCoins : 1;
+      const earnedStars = ratio >= 0.8 ? 3 : ratio >= 0.4 ? 2 : 1;
+      this.progress.completeLevel(this.currentLevel, earnedStars);
       const nextLevel =
         this.currentLevel < this.progress.totalLevels ? this.currentLevel + 1 : null;
       this.eventBus.emit(EVENTS.LEVEL_COMPLETED, {
         level: this.currentLevel,
         nextLevel,
         coins: this.coins,
-        totalCoins: this.level.coins.length,
+        totalCoins,
+        stars: earnedStars,
       });
       this.stateMachine.transition(GAME_STATES.LEVEL_COMPLETE);
       return;

@@ -22,6 +22,13 @@ export class TempleLevel {
       1: '01 // Kiln Atrium',
       2: '02 // Sanctum Gallery',
       3: '03 // Iris Vault',
+      4: '04 // Glazed Nave',
+      5: '05 // Ember Steps',
+      6: '06 // Astral Bridge',
+      7: '07 // Gilded Cistern',
+      8: '08 // Mirror Hall',
+      9: '09 // Obsidian Spire',
+      10: '10 // Grand Aperture',
     };
     this.chamberName = this.chamberNames[1];
     this.time = 0;
@@ -68,10 +75,10 @@ export class TempleLevel {
    * @param {number} levelNumber
    */
   loadLevel(levelNumber) {
-    this.levelNumber = Math.max(1, Math.min(3, levelNumber));
+    this.levelNumber = Math.max(1, Math.min(10, levelNumber));
     this.chamberName = this.chamberNames[this.levelNumber] || this.chamberNames[1];
 
-    const speedScale = 1 + (this.levelNumber - 1) * 0.22;
+    const speedScale = 1 + (this.levelNumber - 1) * 0.08;
     this.enemies = this._buildEnemies(speedScale);
     this.resetShards();
     this.resetCoins();
