@@ -17,7 +17,13 @@ export class TempleLevel {
   constructor() {
     this.bounds = { width: 3200, height: 1050 };
     this.spawnPoint = { x: 120, y: 790 };
-    this.chamberName = '01 // Kiln Atrium';
+    this.levelNumber = 1;
+    this.chamberNames = {
+      1: '01 // Kiln Atrium',
+      2: '02 // Sanctum Gallery',
+      3: '03 // Iris Vault',
+    };
+    this.chamberName = this.chamberNames[1];
     this.time = 0;
 
     this.platforms = this._buildPlatforms();
@@ -54,8 +60,22 @@ export class TempleLevel {
 
     this.exitGate = new ExitGate({ x: 3120, platformY: 780 });
 
+    this.loadLevel(1);
+  }
+
+  /**
+   * Load a specific chamber level (1-3) and reset entities.
+   * @param {number} levelNumber
+   */
+  loadLevel(levelNumber) {
+    this.levelNumber = Math.max(1, Math.min(3, levelNumber));
+    this.chamberName = this.chamberNames[this.levelNumber] || this.chamberNames[1];
+
+    const speedScale = 1 + (this.levelNumber - 1) * 0.22;
+    this.enemies = this._buildEnemies(speedScale);
     this.resetShards();
     this.resetCoins();
+    this.resetCheckpointsAndEnemies();
   }
 
   _buildPlatforms() {
@@ -172,15 +192,15 @@ export class TempleLevel {
     this.coins = positions.map((pos, idx) => new Coin(pos.x, pos.y, idx * 0.55));
   }
 
-  _buildEnemies() {
+  _buildEnemies(speedScale = 1) {
     return [
       // Zone 2: Sunken basin patrols on either side of the central pillar obstacle
-      new Enemy({ platformY: 900, minX: 880, maxX: 1155, speed: 95, direction: 1, variant: 'sentinel' }),
-      new Enemy({ platformY: 900, minX: 1240, maxX: 1525, speed: 95, direction: -1, variant: 'urn' }),
+      new Enemy({ platformY: 900, minX: 880, maxX: 1155, speed: 95 * speedScale, direction: 1, variant: 'sentinel' }),
+      new Enemy({ platformY: 900, minX: 1240, maxX: 1525, speed: 95 * speedScale, direction: -1, variant: 'urn' }),
       // Zone 3: Suspended terrace patrol
-      new Enemy({ platformY: 675, minX: 2255, maxX: 2435, speed: 85, direction: 1, variant: 'urn' }),
+      new Enemy({ platformY: 675, minX: 2255, maxX: 2435, speed: 85 * speedScale, direction: 1, variant: 'urn' }),
       // Zone 4: Sanctum dais guard before the Exit Gate
-      new Enemy({ platformY: 780, minX: 2940, maxX: 3075, speed: 85, direction: -1, variant: 'guardian' }),
+      new Enemy({ platformY: 780, minX: 2940, maxX: 3075, speed: 85 * speedScale, direction: -1, variant: 'guardian' }),
     ];
   }
 

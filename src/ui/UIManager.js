@@ -9,9 +9,11 @@ export class UIManager {
    * @param {import('../core/EventBus.js').EventBus} deps.eventBus
    * @param {import('../core/StateMachine.js').StateMachine} deps.stateMachine
    */
-  constructor({ eventBus, stateMachine }) {
+  constructor({ eventBus, stateMachine, progress }) {
     this.eventBus = eventBus;
     this.stateMachine = stateMachine;
+    this.progress = progress;
+    this.nextLevelToPlay = null;
 
     this.elements = {
       gameContainer: document.getElementById('game-container'),
@@ -19,6 +21,8 @@ export class UIManager {
       hud: document.getElementById('hud'),
       pauseMenu: document.getElementById('pause-menu'),
       levelCompleteMenu: document.getElementById('level-complete-menu'),
+      levelsModal: document.getElementById('levels-modal'),
+      levelsList: document.getElementById('levels-list'),
       settingsModal: document.getElementById('settings-modal'),
       exitModal: document.getElementById('exit-modal'),
       controlsModal: document.getElementById('controls-modal'),
@@ -29,6 +33,8 @@ export class UIManager {
       hudCoins: document.getElementById('hud-coins'),
       completeCoins: document.getElementById('complete-coins'),
       btnStart: document.getElementById('btn-start'),
+      btnLevels: document.getElementById('btn-levels'),
+      btnCloseLevels: document.getElementById('btn-close-levels'),
       btnSettings: document.getElementById('btn-settings'),
       btnCloseSettings: document.getElementById('btn-close-settings'),
       btnExit: document.getElementById('btn-exit'),
@@ -53,7 +59,17 @@ export class UIManager {
 
   _bindEvents() {
     this.elements.btnStart?.addEventListener('click', () => {
-      this.stateMachine.transition(GAME_STATES.PLAYING, { reset: true });
+      const level = this.progress ? this.progress.getUnlockedLevel() : 1;
+      this.stateMachine.transition(GAME_STATES.PLAYING, { reset: true, level });
+    });
+
+    this.elements.btnLevels?.addEventListener('click', () => {
+      this._renderLevelCards();
+      this._setOverlayVisible(this.elements.levelsModal, true);
+    });
+
+    this.elements.btnCloseLevels?.addEventListener('click', () => {
+      this._setOverlayVisible(this.elements.levelsModal, false);
     });
 
     this.elements.btnControls?.addEventListener('click', () => {
@@ -127,7 +143,14 @@ export class UIManager {
     });
 
     this.elements.btnContinue?.addEventListener('click', () => {
-      this.stateMachine.transition(GAME_STATES.PLAYING, { reset: true });
+      if (this.nextLevelToPlay) {
+        this.stateMachine.transition(GAME_STATES.PLAYING, {
+          reset: true,
+          level: this.nextLevelToPlay,
+        });
+      } else {
+        this.stateMachine.transition(GAME_STATES.MENU);
+      }
     });
 
     this.elements.btnCompleteMenu?.addEventListener('click', () => {
@@ -161,15 +184,55 @@ export class UIManager {
         this.elements.hudChamber.textContent = name;
       }
     });
-    this.eventBus.on(EVENTS.LEVEL_COMPLETED, ({ coins, totalCoins }) => {
+    this.eventBus.on(EVENTS.LEVEL_COMPLETED, ({ nextLevel, coins, totalCoins }) => {
+      this.nextLevelToPlay = nextLevel ?? null;
       if (this.elements.completeCoins) {
         this.elements.completeCoins.textContent = `${coins} / ${totalCoins}`;
+      }
+      if (this.elements.btnContinue) {
+        this.elements.btnContinue.textContent = this.nextLevelToPlay ? 'Continue' : 'All Chambers Cleared';
       }
     });
   }
 
+  _renderLevelCards() {
+    if (!this.elements.levelsList || !this.progress) return;
+    const names = {
+      1: '01 // Kiln Atrium',
+      2: '02 // Sanctum Gallery',
+      3: '03 // Iris Vault',
+    };
+    this.elements.levelsList.innerHTML = '';
+
+    for (let lvl = 1; lvl <= this.progress.totalLevels; lvl++) {
+      const unlocked = this.progress.isUnlocked(lvl);
+      const completed = this.progress.isCompleted(lvl);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'level-card';
+      btn.disabled = !unlocked;
+
+      const title = document.createElement('span');
+      title.textContent = names[lvl] || `Chamber ${lvl}`;
+
+      const badge = document.createElement('span');
+      badge.className = 'level-badge';
+      badge.textContent = completed ? 'Completed' : unlocked ? 'Unlocked' : 'Locked';
+
+      btn.appendChild(title);
+      btn.appendChild(badge);
+      btn.addEventListener('click', () => {
+        this.stateMachine.transition(GAME_STATES.PLAYING, { reset: true, level: lvl });
+      });
+
+      this.elements.levelsList.appendChild(btn);
+    }
+  }
+
   _syncUIForState(state) {
     this._setOverlayVisible(this.elements.controlsModal, false);
+    this._setOverlayVisible(this.elements.levelsModal, false);
     this._setOverlayVisible(this.elements.settingsModal, false);
     this._setOverlayVisible(this.elements.exitModal, false);
     this._setOverlayVisible(this.elements.mainMenu, state === GAME_STATES.MENU);

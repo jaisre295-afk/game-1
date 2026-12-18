@@ -2,6 +2,7 @@ import { SoundManager } from '../audio/SoundManager.js';
 import { EVENTS, GAME_STATES } from '../config/constants.js';
 import { THEME } from '../config/theme.js';
 import { Camera } from '../core/Camera.js';
+import { ProgressManager } from '../core/ProgressManager.js';
 import { Player } from '../entities/Player.js';
 import { ParticleSystem } from '../graphics/ParticleSystem.js';
 import { TempleLevel } from '../world/TempleLevel.js';
@@ -36,7 +37,9 @@ export class GameScene {
 
     this.particles = new ParticleSystem();
     this.sound = new SoundManager();
+    this.progress = new ProgressManager(3);
 
+    this.currentLevel = this.progress.getUnlockedLevel();
     this.resonance = 0;
     this.coins = 0;
     this.activeCheckpoint = { ...this.level.spawnPoint };
@@ -60,7 +63,10 @@ export class GameScene {
   }
 
   enter(params = {}, previousState) {
-    if (params.reset || previousState === GAME_STATES.MENU) {
+    if (params.level !== undefined) {
+      this.currentLevel = params.level;
+    }
+    if (params.reset || previousState === GAME_STATES.MENU || params.level !== undefined) {
       this.reset();
     }
   }
@@ -70,9 +76,7 @@ export class GameScene {
     this.coins = 0;
     this.respawnFlash = 0;
     this.activeCheckpoint = { ...this.level.spawnPoint };
-    this.level.resetShards();
-    this.level.resetCoins();
-    this.level.resetCheckpointsAndEnemies();
+    this.level.loadLevel(this.currentLevel);
     this.particles.clear();
     this.player.reset(this.activeCheckpoint.x, this.activeCheckpoint.y);
     this.camera.snapTo(this.player);
@@ -222,7 +226,12 @@ export class GameScene {
 
     if (this.level.checkExitGate(this.player)) {
       this.sound.playLevelComplete();
+      this.progress.completeLevel(this.currentLevel);
+      const nextLevel =
+        this.currentLevel < this.progress.totalLevels ? this.currentLevel + 1 : null;
       this.eventBus.emit(EVENTS.LEVEL_COMPLETED, {
+        level: this.currentLevel,
+        nextLevel,
         coins: this.coins,
         totalCoins: this.level.coins.length,
       });

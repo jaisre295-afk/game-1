@@ -51,7 +51,7 @@ function initGame() {
   });
 
   // Wire UI overlays & HUD
-  new UIManager({ eventBus, stateMachine });
+  new UIManager({ eventBus, stateMachine, progress: gameScene.progress });
 
   // Start in Main Menu and launch engine loop
   stateMachine.transition(GAME_STATES.MENU);
