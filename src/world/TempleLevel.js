@@ -255,7 +255,7 @@ export class TempleLevel {
    */
   renderForeground(ctx) {
     for (const platform of this.platforms) {
-      platform.render(ctx);
+      platform.render(ctx, this.time);
     }
     for (const checkpoint of this.checkpoints) {
       checkpoint.render(ctx);
