@@ -1,10 +1,12 @@
 import { THEME } from '../config/theme.js';
 
 /**
- * Renders atmospheric background temple architecture:
- * recessed arches, fluted ancient pillars, ceramic lanterns,
- * glowing etched symbols, and the central Ceramic Aperture monument.
- * Uses low-contrast teal/charcoal tones so the foreground gameplay stays crisp.
+ * Renders atmospheric background temple architecture across distinct rooms:
+ * - Room 1 (0-840): Kiln Atrium (warm amber-gold glow, ceramic urns)
+ * - Room 2 (840-1620): Sanctum Nave (teal lancet windows, central Aperture monument)
+ * - Room 3 (1620-2500): Astral Gallery (suspended astrolabe rings, deep obsidian chasm)
+ * - Room 4 (2500-3200): Iris Threshold (gilded ceremonial archways, light shafts)
+ * Keeps low contrast so foreground gameplay remains crisp.
  */
 export class TempleArchitecture {
   /**
@@ -17,6 +19,7 @@ export class TempleArchitecture {
     this.pillars = pillars;
     this.lanterns = this._buildLanterns();
     this.glyphPanels = this._buildGlyphPanels();
+    this.lightShafts = this._buildLightShafts();
   }
 
   _buildLanterns() {
@@ -39,18 +42,132 @@ export class TempleArchitecture {
     ];
   }
 
+  _buildLightShafts() {
+    return [
+      { x: 260, width: 110, color: 'rgba(242, 207, 126, 0.05)' },
+      { x: 1200, width: 180, color: 'rgba(59, 178, 191, 0.05)' },
+      { x: 2050, width: 130, color: 'rgba(59, 178, 191, 0.04)' },
+      { x: 2980, width: 150, color: 'rgba(242, 207, 126, 0.06)' },
+    ];
+  }
+
   /**
    * Render all background architectural layers.
    * @param {CanvasRenderingContext2D} ctx
    * @param {number} time
    */
   render(ctx, time) {
+    this._renderRoomBackdrops(ctx);
+    this._renderLightShafts(ctx, time);
     this._renderUpperCornice(ctx);
     this._renderRecessedArches(ctx);
+    this._renderAstrolabes(ctx, time);
     this._renderGlyphPanels(ctx, time);
     this._renderPillars(ctx, time);
+    this._renderDecorativeUrns(ctx);
     this._renderLanterns(ctx, time);
     this._renderCentralApertureMonument(ctx, 1200, 520, time);
+  }
+
+  _renderRoomBackdrops(ctx) {
+    const h = this.bounds.height;
+    ctx.save();
+
+    // Room 1: Warm Kiln Atrium tint
+    const kilnGrad = ctx.createLinearGradient(0, 0, 840, 0);
+    kilnGrad.addColorStop(0, 'rgba(122, 51, 38, 0.16)');
+    kilnGrad.addColorStop(1, 'rgba(122, 51, 38, 0)');
+    ctx.fillStyle = kilnGrad;
+    ctx.fillRect(0, 84, 840, h - 84);
+
+    // Room 3: Deep Astral Obsidian Gallery
+    ctx.fillStyle = 'rgba(6, 10, 14, 0.35)';
+    ctx.fillRect(1620, 84, 880, h - 84);
+
+    // Room 4: Gilded Iris Threshold glow
+    const threshGrad = ctx.createLinearGradient(2500, 0, 3200, 0);
+    threshGrad.addColorStop(0, 'rgba(201, 162, 77, 0)');
+    threshGrad.addColorStop(1, 'rgba(201, 162, 77, 0.12)');
+    ctx.fillStyle = threshGrad;
+    ctx.fillRect(2500, 84, 700, h - 84);
+
+    ctx.restore();
+  }
+
+  _renderLightShafts(ctx, time) {
+    ctx.save();
+    for (let i = 0; i < this.lightShafts.length; i++) {
+      const shaft = this.lightShafts[i];
+      const shimmer = 0.8 + 0.2 * Math.sin(time * 0.9 + i * 1.4);
+      ctx.globalAlpha = shimmer;
+      ctx.fillStyle = shaft.color;
+      ctx.beginPath();
+      ctx.moveTo(shaft.x - shaft.width * 0.35, 84);
+      ctx.lineTo(shaft.x + shaft.width * 0.35, 84);
+      ctx.lineTo(shaft.x + shaft.width * 0.85, this.bounds.height);
+      ctx.lineTo(shaft.x - shaft.width * 0.05, this.bounds.height);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  _renderAstrolabes(ctx, time) {
+    // Suspended golden astrolabe rings in Room 3 (Astral Gallery)
+    const centers = [
+      { x: 1920, y: 310, r: 64 },
+      { x: 2290, y: 290, r: 52 },
+    ];
+    ctx.save();
+    for (let i = 0; i < centers.length; i++) {
+      const c = centers[i];
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(time * (0.14 + i * 0.06) * (i % 2 === 0 ? 1 : -1));
+      ctx.strokeStyle = 'rgba(201, 162, 77, 0.2)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([14, 10]);
+      ctx.beginPath();
+      ctx.arc(0, 0, c.r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(59, 178, 191, 0.22)';
+      ctx.beginPath();
+      ctx.arc(0, 0, c.r * 0.68, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  _renderDecorativeUrns(ctx) {
+    const urns = [
+      { x: 95, y: 860 },
+      { x: 430, y: 860 },
+      { x: 1715, y: 840 },
+      { x: 2595, y: 740 },
+      { x: 2965, y: 780 },
+    ];
+    ctx.save();
+    for (const urn of urns) {
+      ctx.save();
+      ctx.translate(urn.x, urn.y);
+      ctx.fillStyle = 'rgba(20, 42, 46, 0.65)';
+      ctx.strokeStyle = 'rgba(201, 162, 77, 0.28)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-7, -26);
+      ctx.lineTo(7, -26);
+      ctx.quadraticCurveTo(13, -12, 7, 0);
+      ctx.lineTo(-7, 0);
+      ctx.quadraticCurveTo(-13, -12, -7, -26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
   }
 
   _renderUpperCornice(ctx) {
