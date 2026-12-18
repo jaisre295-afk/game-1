@@ -15,6 +15,7 @@ export const EVENTS = Object.freeze({
   CHECKPOINT_UPDATED: 'hud:checkpointUpdated',
   CHAMBER_UPDATED: 'hud:chamberUpdated',
   LEVEL_COMPLETED: 'game:levelCompleted',
+  SOUND_TOGGLED: 'settings:soundToggled',
   GAME_RESET: 'game:reset',
   PULSE_EMITTED: 'game:pulseEmitted',
 });

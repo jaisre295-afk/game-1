@@ -132,12 +132,12 @@ export class TempleLevel {
   _buildEnemies() {
     return [
       // Zone 2: Sunken basin patrols on either side of the central pillar obstacle
-      new Enemy({ platformY: 900, minX: 880, maxX: 1155, speed: 95, direction: 1 }),
-      new Enemy({ platformY: 900, minX: 1240, maxX: 1525, speed: 95, direction: -1 }),
+      new Enemy({ platformY: 900, minX: 880, maxX: 1155, speed: 95, direction: 1, variant: 'sentinel' }),
+      new Enemy({ platformY: 900, minX: 1240, maxX: 1525, speed: 95, direction: -1, variant: 'urn' }),
       // Zone 3: Suspended terrace patrol
-      new Enemy({ platformY: 675, minX: 2255, maxX: 2435, speed: 85, direction: 1 }),
+      new Enemy({ platformY: 675, minX: 2255, maxX: 2435, speed: 85, direction: 1, variant: 'urn' }),
       // Zone 4: Sanctum dais guard before the Exit Gate
-      new Enemy({ platformY: 780, minX: 2940, maxX: 3075, speed: 85, direction: -1 }),
+      new Enemy({ platformY: 780, minX: 2940, maxX: 3075, speed: 85, direction: -1, variant: 'guardian' }),
     ];
   }
 

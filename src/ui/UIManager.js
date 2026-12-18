@@ -33,6 +33,7 @@ export class UIManager {
       btnCloseSettings: document.getElementById('btn-close-settings'),
       btnExit: document.getElementById('btn-exit'),
       btnReturnMenu: document.getElementById('btn-return-menu'),
+      toggleSound: document.getElementById('toggle-sound'),
       toggleVignette: document.getElementById('toggle-vignette'),
       toggleGoldGlow: document.getElementById('toggle-gold-glow'),
       btnControls: document.getElementById('btn-controls'),
@@ -76,6 +77,10 @@ export class UIManager {
 
     this.elements.btnReturnMenu?.addEventListener('click', () => {
       this._setOverlayVisible(this.elements.exitModal, false);
+    });
+
+    this.elements.toggleSound?.addEventListener('change', (e) => {
+      this.eventBus.emit(EVENTS.SOUND_TOGGLED, e.target.checked);
     });
 
     this.elements.toggleVignette?.addEventListener('change', (e) => {
