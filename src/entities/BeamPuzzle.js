@@ -130,18 +130,22 @@ export class BeamReceiver {
     this.targetGate = targetGate;
     this.activated = false;
     this.glow = 0;
+    this.pulseTimer = 0;
+    this.pulseDuration = 0.6;
     this.time = 0;
   }
 
   reset() {
     this.activated = false;
     this.glow = 0;
+    this.pulseTimer = 0;
     this.targetGate?.reset();
   }
 
   activate() {
     if (!this.activated) {
       this.activated = true;
+      this.pulseTimer = 0;
       this.targetGate?.open();
       return true;
     }
@@ -152,6 +156,9 @@ export class BeamReceiver {
     this.time += dt;
     const target = this.activated ? 1 : 0;
     this.glow += (target - this.glow) * (1 - Math.exp(-8 * dt));
+    if (this.activated && this.pulseTimer < this.pulseDuration) {
+      this.pulseTimer = Math.min(this.pulseDuration, this.pulseTimer + dt);
+    }
     this.targetGate?.update(dt);
   }
 
@@ -160,14 +167,43 @@ export class BeamReceiver {
     ctx.translate(this.x, this.y);
 
     // Aura
-    const auraR = 24 + this.glow * 16;
+    const auraR = 26 + this.glow * 20 + Math.sin(this.time * 4) * 2 * this.glow;
     const aura = ctx.createRadialGradient(0, 0, 2, 0, 0, auraR);
-    aura.addColorStop(0, `rgba(242, 207, 126, ${0.25 + this.glow * 0.65})`);
+    aura.addColorStop(0, `rgba(242, 207, 126, ${0.25 + this.glow * 0.7})`);
+    aura.addColorStop(0.55, `rgba(59, 178, 191, ${0.15 + this.glow * 0.35})`);
     aura.addColorStop(1, 'rgba(59, 178, 191, 0)');
     ctx.fillStyle = aura;
     ctx.beginPath();
     ctx.arc(0, 0, auraR, 0, Math.PI * 2);
     ctx.fill();
+
+    // Expanding golden activation shockwave ring
+    if (this.activated && this.pulseTimer < this.pulseDuration) {
+      const t = this.pulseTimer / this.pulseDuration;
+      const easeOut = 1 - Math.pow(1 - t, 3);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - t);
+      ctx.strokeStyle = THEME.colors.goldBright;
+      ctx.lineWidth = 3 * (1 - t);
+      ctx.beginPath();
+      ctx.arc(0, 0, this.radius + easeOut * 38, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Rotating aperture petals when activated
+    if (this.glow > 0.05) {
+      ctx.save();
+      ctx.rotate(this.time * 1.2);
+      ctx.globalAlpha = this.glow * 0.85;
+      ctx.strokeStyle = THEME.colors.goldBright;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.arc(0, 0, this.radius + 6, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // Outer ceramic ring
     ctx.fillStyle = THEME.colors.obsidian;
@@ -179,9 +215,10 @@ export class BeamReceiver {
     ctx.stroke();
 
     // Inner crystal core
+    const coreR = 7 + this.glow * 2.5 * (0.85 + 0.15 * Math.sin(this.time * 6));
     ctx.fillStyle = this.activated ? THEME.colors.goldBright : THEME.colors.tealMid;
     ctx.beginPath();
-    ctx.arc(0, 0, 7, 0, Math.PI * 2);
+    ctx.arc(0, 0, coreR, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore();
@@ -280,26 +317,57 @@ export class BeamEmitter {
     ctx.restore();
 
     this.mirror.render(ctx);
+    this._renderMirrorFlare(ctx, this.mirror.x, this.mirror.centerY);
     this.receiver.render(ctx);
   }
 
+  _renderMirrorFlare(ctx, mx, my) {
+    const pulse = 0.8 + 0.2 * Math.sin(this.time * 10);
+    ctx.save();
+    ctx.translate(mx, my);
+
+    const flare = ctx.createRadialGradient(0, 0, 1, 0, 0, 16 * pulse);
+    flare.addColorStop(0, 'rgba(255, 250, 230, 0.9)');
+    flare.addColorStop(0.45, 'rgba(242, 207, 126, 0.45)');
+    flare.addColorStop(1, 'rgba(59, 178, 191, 0)');
+    ctx.fillStyle = flare;
+    ctx.beginPath();
+    ctx.arc(0, 0, 16 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
   _renderBeamSegment(ctx, x1, y1, x2, y2) {
-    const pulse = 0.75 + 0.25 * Math.sin(this.time * 8);
+    const pulse = 0.78 + 0.22 * Math.sin(this.time * 8);
 
     ctx.save();
     ctx.lineCap = 'round';
 
-    // Outer teal glow
-    ctx.strokeStyle = `rgba(59, 178, 191, ${0.35 * pulse})`;
-    ctx.lineWidth = 9;
+    // Wide outer teal aura
+    ctx.strokeStyle = `rgba(59, 178, 191, ${0.28 * pulse})`;
+    ctx.lineWidth = 12;
     ctx.beginPath();
     ctx.moveTo(x1, y1);
     ctx.lineTo(x2, y2);
     ctx.stroke();
 
+    // Animated flowing energy pulses along the beam
+    ctx.strokeStyle = this.receiver.activated
+      ? 'rgba(242, 207, 126, 0.75)'
+      : 'rgba(140, 235, 245, 0.65)';
+    ctx.lineWidth = 4.5;
+    ctx.setLineDash([12, 18]);
+    ctx.lineDashOffset = -this.time * 95;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
     // Bright golden-ivory core
     ctx.strokeStyle = this.receiver.activated ? THEME.colors.goldBright : THEME.colors.ceramicIvory;
-    ctx.lineWidth = 2.6;
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.moveTo(x1, y1);
     ctx.lineTo(x2, y2);
