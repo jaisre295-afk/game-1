@@ -15,13 +15,62 @@ export class Platform {
    * @param {'floor'|'ledge'|'altar'|'pillar'} [config.style='ledge']
    * @param {'stone'|'golden'|'floating'} [config.type]
    */
-  constructor({ x, y, width, height, style = 'ledge', type }) {
+  constructor({ x, y, width, height, style = 'ledge', type, motion = null }) {
     this.x = x;
     this.y = y;
     this.width = width;
     this.height = height;
     this.style = style;
     this.type = type ?? this._defaultTypeForStyle(style);
+
+    this.motion = motion
+      ? {
+          startX: motion.startX ?? x,
+          startY: motion.startY ?? y,
+          endX: motion.endX ?? x,
+          endY: motion.endY ?? y,
+          speed: motion.speed ?? 1.1,
+          phase: motion.phase ?? 0,
+        }
+      : null;
+
+    this.time = 0;
+    this.dx = 0;
+    this.dy = 0;
+  }
+
+  reset() {
+    this.time = 0;
+    this.dx = 0;
+    this.dy = 0;
+    if (this.motion) {
+      this.x = this.motion.startX;
+      this.y = this.motion.startY;
+    }
+  }
+
+  /**
+   * Smoothly oscillate between start and end positions if motion is configured.
+   * @param {number} dt
+   */
+  update(dt) {
+    if (!this.motion) {
+      this.dx = 0;
+      this.dy = 0;
+      return;
+    }
+
+    const prevX = this.x;
+    const prevY = this.y;
+    this.time += dt;
+
+    // Smooth ease-in-out oscillation [0, 1]
+    const t = 0.5 - 0.5 * Math.cos(this.time * this.motion.speed + this.motion.phase);
+    this.x = this.motion.startX + (this.motion.endX - this.motion.startX) * t;
+    this.y = this.motion.startY + (this.motion.endY - this.motion.startY) * t;
+
+    this.dx = this.x - prevX;
+    this.dy = this.y - prevY;
   }
 
   _defaultTypeForStyle(style) {

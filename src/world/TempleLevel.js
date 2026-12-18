@@ -47,7 +47,16 @@ export class TempleLevel {
       // Zone 2: Sunken Kiln Basin & Central Aperture Altar
       new Platform({ x: 860, y: 900, width: 680, height: 150, style: 'floor' }),
       new Platform({ x: 1170, y: 825, width: 56, height: 75, style: 'pillar' }), // Hop-over obstacle
-      new Platform({ x: 840, y: 780, width: 150, height: 24, style: 'ledge' }),
+      new Platform({
+        x: 775,
+        y: 830,
+        width: 115,
+        height: 24,
+        style: 'ledge',
+        type: 'floating',
+        motion: { startX: 775, startY: 830, endX: 775, endY: 735, speed: 1.25 },
+      }), // Smooth vertical lift
+      new Platform({ x: 920, y: 775, width: 130, height: 24, style: 'ledge' }),
       new Platform({ x: 1080, y: 700, width: 240, height: 32, style: 'altar' }),
       new Platform({ x: 1410, y: 780, width: 150, height: 24, style: 'ledge' }),
 
@@ -62,6 +71,15 @@ export class TempleLevel {
       // Zone 4: Sanctum Approach, Obstacle Block & Exit Dais
       new Platform({ x: 2550, y: 740, width: 260, height: 310, style: 'floor' }),
       new Platform({ x: 2660, y: 685, width: 48, height: 55, style: 'pillar' }), // Hop-over obstacle
+      new Platform({
+        x: 2450,
+        y: 635,
+        width: 120,
+        height: 24,
+        style: 'ledge',
+        type: 'floating',
+        motion: { startX: 2450, startY: 635, endX: 2575, endY: 635, speed: 1.15, phase: 0.8 },
+      }), // Smooth horizontal ferry
       new Platform({ x: 2680, y: 560, width: 200, height: 24, style: 'altar' }), // Bonus high overlook
       new Platform({ x: 2925, y: 780, width: 275, height: 270, style: 'floor' }),
     ];
@@ -150,6 +168,9 @@ export class TempleLevel {
   }
 
   resetCheckpointsAndEnemies() {
+    for (const platform of this.platforms) {
+      platform.reset();
+    }
     for (const checkpoint of this.checkpoints) {
       checkpoint.reset();
     }
@@ -160,6 +181,9 @@ export class TempleLevel {
 
   update(dt) {
     this.time += dt;
+    for (const platform of this.platforms) {
+      platform.update(dt);
+    }
     for (const coin of this.coins) {
       coin.update(dt);
     }

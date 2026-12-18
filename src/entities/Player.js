@@ -39,6 +39,7 @@ export class Player {
 
     this.isGrounded = false;
     this.wasGrounded = false;
+    this.standingPlatform = null;
     this.squashX = 1;
     this.squashY = 1;
     this.animator = new PlayerAnimator();
@@ -52,6 +53,7 @@ export class Player {
     this.facing = 1;
     this.isGrounded = false;
     this.wasGrounded = false;
+    this.standingPlatform = null;
     this.coyoteTimer = 0;
     this.jumpBufferTimer = 0;
     this.squashX = 1;
@@ -69,6 +71,12 @@ export class Player {
   update(dt, input, platforms, worldBounds) {
     this.wasGrounded = this.isGrounded;
 
+    // Carry player along with the moving platform they are standing on
+    if (this.isGrounded && this.standingPlatform) {
+      this.x += this.standingPlatform.dx;
+      this.y += this.standingPlatform.dy;
+    }
+
     this._handleHorizontalInput(dt, input);
     this._handleJumpInput(dt, input);
 
@@ -81,6 +89,7 @@ export class Player {
 
     this.y += this.vy * dt;
     this.isGrounded = false;
+    this.standingPlatform = null;
     this._resolveVerticalCollisions(platforms, worldBounds);
 
     // Landing squash
@@ -179,6 +188,7 @@ export class Player {
         this.y = p.y - this.height;
         this.vy = 0;
         this.isGrounded = true;
+        this.standingPlatform = p;
       } else if (this.vy < 0) {
         this.y = p.y + p.height;
         this.vy = 0;
