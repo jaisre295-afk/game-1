@@ -453,6 +453,12 @@ body {
   cursor: pointer;
 }
 
+.setting-row input[type="range"] {
+  width: 120px;
+  accent-color: var(--gold-primary);
+  cursor: pointer;
+}
+
 /* Controls List */
 .controls-list {
   list-style: none;

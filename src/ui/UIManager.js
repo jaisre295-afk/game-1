@@ -34,6 +34,7 @@ export class UIManager {
       btnExit: document.getElementById('btn-exit'),
       btnReturnMenu: document.getElementById('btn-return-menu'),
       toggleSound: document.getElementById('toggle-sound'),
+      sliderMusicVolume: document.getElementById('slider-music-volume'),
       toggleVignette: document.getElementById('toggle-vignette'),
       toggleGoldGlow: document.getElementById('toggle-gold-glow'),
       btnControls: document.getElementById('btn-controls'),
@@ -92,6 +93,10 @@ export class UIManager {
       if (!this.elements.toggleSound) return;
       this.elements.toggleSound.checked = !this.elements.toggleSound.checked;
       this.elements.toggleSound.dispatchEvent(new Event('change'));
+    });
+
+    this.elements.sliderMusicVolume?.addEventListener('input', (e) => {
+      this.eventBus.emit(EVENTS.MUSIC_VOLUME_CHANGED, Number(e.target.value) / 100);
     });
 
     this.elements.toggleVignette?.addEventListener('change', (e) => {

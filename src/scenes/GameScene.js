@@ -45,6 +45,18 @@ export class GameScene {
     this.eventBus.on(EVENTS.SOUND_TOGGLED, (enabled) => {
       this.sound.setEnabled(enabled);
     });
+
+    this.eventBus.on(EVENTS.MUSIC_VOLUME_CHANGED, (volume) => {
+      this.sound.setMusicVolume(volume);
+    });
+
+    this.eventBus.on(EVENTS.STATE_CHANGED, ({ to }) => {
+      if (to === GAME_STATES.MENU) {
+        this.sound.playMusic('menu');
+      } else if (to === GAME_STATES.PLAYING) {
+        this.sound.playMusic('gameplay');
+      }
+    });
   }
 
   enter(params = {}, previousState) {

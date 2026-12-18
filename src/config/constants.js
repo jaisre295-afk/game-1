@@ -16,6 +16,7 @@ export const EVENTS = Object.freeze({
   CHAMBER_UPDATED: 'hud:chamberUpdated',
   LEVEL_COMPLETED: 'game:levelCompleted',
   SOUND_TOGGLED: 'settings:soundToggled',
+  MUSIC_VOLUME_CHANGED: 'settings:musicVolumeChanged',
   GAME_RESET: 'game:reset',
   PULSE_EMITTED: 'game:pulseEmitted',
 });
