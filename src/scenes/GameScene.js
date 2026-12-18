@@ -188,7 +188,11 @@ export class GameScene {
     }
 
     const fellInPit = this.player.y + this.player.height >= this.level.bounds.height - 2;
-    if (fellInPit || this.level.checkEnemyCollision(this.player)) {
+    if (
+      fellInPit ||
+      this.level.checkEnemyCollision(this.player) ||
+      this.level.checkHazardCollision(this.player)
+    ) {
       this.sound.playRespawn();
       this.respawnFlash = 0.7;
       this.player.reset(this.activeCheckpoint.x, this.activeCheckpoint.y);

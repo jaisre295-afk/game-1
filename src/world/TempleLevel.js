@@ -4,6 +4,7 @@ import { Checkpoint } from '../entities/Checkpoint.js';
 import { Coin } from '../entities/Coin.js';
 import { Enemy } from '../entities/Enemy.js';
 import { ExitGate } from '../entities/ExitGate.js';
+import { FallingStone, FireVent } from '../entities/Hazards.js';
 import { PassageGate, PressurePlate } from '../entities/PressurePlate.js';
 import { TempleArchitecture } from '../graphics/TempleArchitecture.js';
 import { Platform } from './Platform.js';
@@ -43,6 +44,13 @@ export class TempleLevel {
       mirror: this.beamMirror,
       receiver: this.beamReceiver,
     });
+
+    this.hazards = [
+      new FireVent({ x: 1030, platformY: 900, phase: 0.4 }),
+      new FireVent({ x: 2720, platformY: 740, phase: 1.5 }),
+      new FallingStone({ x: 1310, startY: 540, stopY: 900, phase: 0.2 }),
+      new FallingStone({ x: 2140, startY: 560, stopY: 900, phase: 1.1 }),
+    ];
 
     this.exitGate = new ExitGate({ x: 3120, platformY: 780 });
 
@@ -198,6 +206,9 @@ export class TempleLevel {
       plate.reset();
     }
     this.beamEmitter.reset();
+    for (const hazard of this.hazards) {
+      hazard.reset();
+    }
   }
 
   getSolidSolids() {
@@ -227,6 +238,9 @@ export class TempleLevel {
     }
     for (const checkpoint of this.checkpoints) {
       checkpoint.update(dt);
+    }
+    for (const hazard of this.hazards) {
+      hazard.update(dt);
     }
     this.exitGate.update(dt);
   }
@@ -329,6 +343,15 @@ export class TempleLevel {
   }
 
   /**
+   * Return true if the player touches any active fire vent or falling stone.
+   * @param {{ x: number, y: number, width: number, height: number }} player
+   * @returns {boolean}
+   */
+  checkHazardCollision(player) {
+    return this.hazards.some((hazard) => hazard.overlaps(player));
+  }
+
+  /**
    * Return true if the player has reached the glowing iris exit gate.
    * @param {{ x: number, y: number, width: number, height: number }} player
    * @returns {boolean}
@@ -369,6 +392,9 @@ export class TempleLevel {
     }
     for (const enemy of this.enemies) {
       enemy.render(ctx);
+    }
+    for (const hazard of this.hazards) {
+      hazard.render(ctx);
     }
   }
 
